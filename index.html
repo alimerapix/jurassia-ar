@@ -1,0 +1,1934 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JURASSIA AR - Petualangan Dinosaurus 3D</title>
+  <meta name="theme-color" content="#0369a1" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./dino-loading.png" type="image/png" />
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+
+  <style>
+    :root {
+      --bg-canvas: #e0f2fe;
+      --bg-canvas-top: #f0f9ff;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --surface-tint: #f0fdf4;
+      --border-subtle: #bae6fd;
+      --border-neutral: #cbd5e1;
+      --primary: #0369a1;
+      --primary-hover: #075985;
+      --ar-green: #15803d;
+      --ar-green-hover: #166534;
+      --accent-amber: #b45309;
+      --accent-amber-bg: #fef3c7;
+      --accent-amber-text: #78350f;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --error-solid: #b91c1c;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-pill: 999px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-canvas-top) 0%, var(--bg-canvas) 100%);
+      overflow: hidden;
+    }
+
+    body.camera-ar-active {
+      background: #000000;
+    }
+
+    button,
+    select {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--text-main);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 5px #ffffff;
+    }
+
+    .app-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 2;
+    }
+
+    /* Top Header */
+    .top-header {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      object-fit: cover;
+      border: 1.5px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--primary-hover);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-neutral);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-header:hover {
+      background: var(--bg-canvas-top);
+      border-color: var(--primary);
+    }
+
+    .btn-header:active {
+      background: var(--bg-canvas);
+    }
+
+    .btn-header.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-header.btn-jury {
+      background: var(--accent-amber-bg);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber-text);
+    }
+
+    .btn-header.btn-jury:hover {
+      background: #fde68a;
+    }
+
+    /* Main 3D & Camera Stage */
+    .stage-main {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .ar-camera-feed {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      display: none;
+      background: #000000;
+    }
+
+    .ar-camera-feed.active {
+      display: block;
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      --poster-color: transparent;
+      background: transparent;
+      display: block;
+    }
+
+    .live-camera-bar {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 18;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      border: 1.5px solid #38bdf8;
+    }
+
+    .live-camera-bar.active {
+      display: flex;
+    }
+
+    .live-camera-info {
+      font-size: 0.82rem;
+      line-height: 1.3;
+    }
+
+    .live-camera-info strong {
+      display: block;
+      font-size: 0.88rem;
+    }
+
+    .btn-exit-camera {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #ffffff;
+      background: var(--error-solid);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .btn-exit-camera:hover {
+      background: #991b1b;
+    }
+
+    /* Primary AR Call-To-Action anchored cleanly above bottom dock */
+    .ar-cta-wrap {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: calc(100% - 24px);
+      max-width: 380px;
+      pointer-events: none;
+    }
+
+    .ar-launch-button {
+      pointer-events: auto;
+      min-height: 48px;
+      width: 100%;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      border: 2px solid #ffffff;
+      background: var(--ar-green);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .ar-launch-button:hover {
+      background: var(--ar-green-hover);
+    }
+
+    .ar-launch-button:active {
+      transform: scale(0.98);
+    }
+
+    /* Loading & Error States (R-27) */
+    .state-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg-canvas-top);
+      text-align: center;
+    }
+
+    .state-overlay[hidden] {
+      display: none;
+    }
+
+    .loading-mascot-img {
+      width: 120px;
+      height: 140px;
+      object-fit: contain;
+      margin-bottom: 12px;
+    }
+
+    .state-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+    }
+
+    .state-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary-hover);
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-canvas);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .state-subtext {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .error-card {
+      border-color: var(--error-solid);
+      background: var(--surface);
+    }
+
+    .error-card .state-title {
+      color: var(--error-text);
+    }
+
+    .btn-retry {
+      margin-top: 14px;
+      min-height: 44px;
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .btn-retry:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Bottom Controls & Dinosaur Selector Dock */
+    .bottom-dock {
+      position: relative;
+      z-index: 20;
+      background: var(--surface);
+      border-top: 1.5px solid var(--border-subtle);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .action-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .action-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .btn-action {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface);
+      color: var(--primary-hover);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-action:hover {
+      background: var(--bg-canvas-top);
+      border-color: var(--primary);
+    }
+
+    .btn-action.btn-roar {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #ffffff;
+    }
+
+    .btn-action.btn-roar:hover {
+      background: #92400e;
+    }
+
+    .btn-action.btn-speech {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-action.btn-speech:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-action.btn-quiz {
+      background: var(--accent-amber-bg);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber-text);
+    }
+
+    .btn-action.btn-quiz:hover {
+      background: #fde68a;
+    }
+
+    .narrator-chip {
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .viewer-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .viewer-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .control-chip {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-neutral);
+      background: var(--surface-muted);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .control-chip:hover {
+      background: var(--bg-canvas-top);
+      border-color: var(--primary);
+    }
+
+    .control-chip[aria-pressed="true"] {
+      background: var(--ar-green);
+      border-color: var(--ar-green);
+      color: #ffffff;
+    }
+
+    .anim-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .anim-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    select.anim-dropdown {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-neutral);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .selector-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .selector-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dino-card {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-neutral);
+      background: var(--surface-muted);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dino-card:hover {
+      background: var(--bg-canvas-top);
+      border-color: var(--primary);
+    }
+
+    .dino-card.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Modals (Only backdrop element using blur, within R-10 dose cap) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      max-width: 500px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+      position: relative;
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--error-solid);
+      background: var(--error-bg);
+      color: var(--error-text);
+      font-size: 1.35rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close-btn:hover {
+      background: #fecaca;
+    }
+
+    .modal-head {
+      padding-right: 52px;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary-hover);
+      margin-bottom: 4px;
+    }
+
+    .modal-head p {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .info-block {
+      background: var(--surface-muted);
+      border: 1.5px solid var(--border-neutral);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      text-align: left;
+    }
+
+    .info-block h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--primary-hover);
+      margin-bottom: 6px;
+    }
+
+    .info-block ul {
+      padding-left: 18px;
+    }
+
+    .info-block li + li {
+      margin-top: 4px;
+    }
+
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .fact-cell {
+      background: var(--surface-muted);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .fact-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-hover);
+      margin-bottom: 2px;
+    }
+
+    .fact-value {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .fact-desc {
+      background: var(--bg-canvas-top);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      margin-bottom: 16px;
+    }
+
+    .modal-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-modal-primary {
+      min-height: 46px;
+      flex: 1 1 180px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--ar-green);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-modal-primary:hover {
+      background: var(--ar-green-hover);
+    }
+
+    .btn-modal-secondary {
+      min-height: 46px;
+      flex: 1 1 180px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--primary);
+      background: var(--surface);
+      color: var(--primary-hover);
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-modal-secondary:hover {
+      background: var(--bg-canvas-top);
+    }
+
+    .quiz-question {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-btn {
+      min-height: 46px;
+      background: var(--surface-muted);
+      border: 1.5px solid var(--border-neutral);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quiz-btn:hover {
+      background: var(--bg-canvas-top);
+      border-color: var(--primary);
+    }
+
+    .quiz-btn.correct {
+      background: var(--surface-tint);
+      border-color: var(--ar-green);
+      color: var(--ar-green);
+    }
+
+    .quiz-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error-solid);
+      color: var(--error-text);
+    }
+
+    .quiz-feedback {
+      min-height: 26px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    #qrcodeBox {
+      min-width: 196px;
+      min-height: 196px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-url {
+      font-size: 0.78rem;
+      color: var(--primary-hover);
+      word-break: break-all;
+      font-weight: 600;
+    }
+
+    .toast-popup {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--text-main);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast-popup.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Responsive adjustments across narrow phones and tablets */
+    @media (max-width: 540px) {
+      .top-header {
+        padding: 6px 8px;
+      }
+
+      .brand-text p {
+        display: none;
+      }
+
+      .btn-header {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+      }
+
+      .btn-header .label-hide-xs {
+        display: none;
+      }
+
+      .facts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Rear camera stream stays hidden until Safe Live Camera AR fallback is activated -->
+  <video id="arCameraFeed" class="ar-camera-feed" autoplay playsinline muted aria-hidden="true"></video>
+
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-group">
+        <img class="brand-mark" src="./dino-loading.png" width="38" height="38" alt="Maskot Jurassia AR" />
+        <div class="brand-text">
+          <h1>JURASSIA AR</h1>
+          <p>Petualangan Dinosaurus 3D</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-header" id="btnToggleBgm" aria-pressed="false" title="Putar atau matikan musik latar">
+          <span aria-hidden="true" id="bgmIcon">🎵</span>
+          <span id="bgmText">Musik</span>
+        </button>
+        <button type="button" class="btn-header btn-jury" id="btnJury" title="Informasi riset I2ASPO 2026">
+          <span aria-hidden="true">🏆</span>
+          <span>Juri</span>
+        </button>
+        <button type="button" class="btn-header" id="btnQR" aria-label="Tampilkan QR Code" title="Tampilkan QR Code">
+          <span aria-hidden="true">📱</span>
+          <span class="label-hide-xs">QR</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-main">
+      <!-- Live Camera AR Bar -->
+      <div class="live-camera-bar" id="liveCameraBar" role="region" aria-label="Kontrol Kamera Live AR">
+        <div class="live-camera-info">
+          <strong>Mode Kamera Live AR Aktif</strong>
+          <span>Geser untuk putar dino, cubit 2 jari untuk ubah ukuran.</span>
+        </div>
+        <button type="button" class="btn-exit-camera" id="btnExitLiveAR">Keluar AR</button>
+      </div>
+
+      <!-- Loading State (R-27) -->
+      <div class="state-overlay" id="loadingOverlay" role="status" aria-live="polite">
+        <img class="loading-mascot-img" src="./dino-loading.png" width="120" height="140" fetchpriority="high" alt="Maskot Dinosaurus Jurassia" />
+        <div class="state-card">
+          <div class="state-title" id="loadingBubble">Menyiapkan T-Rex...</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBarFill"></div>
+          </div>
+          <div class="state-subtext" id="loadingSubtext">Mengunduh model 3D... 10%</div>
+        </div>
+      </div>
+
+      <!-- Error State (R-27) -->
+      <div class="state-overlay" id="errorOverlay" role="alert" hidden>
+        <div class="state-card error-card">
+          <div class="state-title" id="errorTitle">Model 3D gagal dimuat</div>
+          <p class="state-subtext" id="errorMessage">Periksa koneksi internet perangkat Anda, lalu coba muat ulang.</p>
+          <button type="button" class="btn-retry" id="btnRetryModel">Coba Muat Ulang</button>
+        </div>
+      </div>
+
+      <!-- 3D Viewer: WebXR prioritized over external Scene Viewer to prevent HarmonyOS/mid-range force close -->
+      <model-viewer
+        id="viewer"
+        alt="Model 3D Dinosaurus Jurassia"
+        auto-rotate
+        rotation-per-second="18deg"
+        camera-controls
+        interaction-prompt="none"
+        touch-action="pan-y"
+        shadow-intensity="0.7"
+        shadow-softness="0.8"
+        exposure="1.05"
+        environment-image="neutral"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        ar-placement="floor"
+        ar-scale="auto"
+        camera-orbit="0deg 75deg 105%"
+        min-camera-orbit="auto auto 45%"
+        max-camera-orbit="auto auto 220%">
+        <div slot="ar-button" hidden></div>
+      </model-viewer>
+
+      <div class="ar-cta-wrap">
+        <button type="button" class="ar-launch-button" id="btnLaunchAR">
+          <span aria-hidden="true">📷</span>
+          <span>Lihat Dino di Ruangan (AR)</span>
+        </button>
+      </div>
+    </main>
+
+    <nav class="bottom-dock" aria-label="Kontrol dan Pilihan Dinosaurus">
+      <div class="action-strip">
+        <button type="button" class="btn-action btn-roar" id="btnRoar">
+          <span aria-hidden="true">🔊</span>
+          <span>ROWR!</span>
+        </button>
+        <button type="button" class="btn-action btn-speech" id="btnSpeech">
+          <span aria-hidden="true">🗣️</span>
+          <span>Fakta Unik</span>
+          <span class="narrator-chip" id="narratorBadge">Piko</span>
+        </button>
+        <button type="button" class="btn-action" id="btnScanBase">
+          <span aria-hidden="true">📷</span>
+          <span>Mode AR</span>
+        </button>
+        <button type="button" class="btn-action btn-quiz" id="btnQuiz">
+          <span aria-hidden="true">❓</span>
+          <span>Kuis</span>
+        </button>
+        <button type="button" class="btn-action" id="btnFacts">
+          <span aria-hidden="true">📖</span>
+          <span>Biodata</span>
+        </button>
+      </div>
+
+      <div class="viewer-controls-row">
+        <div class="viewer-chips">
+          <button type="button" class="control-chip" id="btnAutoRotate" aria-pressed="true">
+            Putar Otomatis
+          </button>
+          <button type="button" class="control-chip" id="btnResetView">
+            Reset Kamera
+          </button>
+        </div>
+
+        <div class="anim-wrap">
+          <label for="animSelector" class="anim-label">Gerakan:</label>
+          <select id="animSelector" class="anim-dropdown">
+            <option value="">Default</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="selector-bar" id="dinoBar" role="group" aria-label="Pilih Dinosaurus"></div>
+    </nav>
+  </div>
+
+  <div class="toast-popup" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal Pilihan Mode AR (WebXR, Kamera Live Anti-Crash, & Scene Viewer Opsional) -->
+  <div class="modal-overlay" id="scanBaseModal" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close-btn" data-close="scanBaseModal" aria-label="Tutup dialog Mode AR">&times;</button>
+      <div class="modal-head">
+        <h2 id="scanModalTitle">Pilih Mode AR untuk <span id="scanModalDinoName">T-Rex</span></h2>
+        <p>Gunakan Kamera Live AR jika perangkat tidak mendukung ARCore atau mengalami force close.</p>
+      </div>
+
+      <div class="info-block" id="arDeviceStatusBlock">
+        <h3>Status Perangkat Anda</h3>
+        <p id="arDeviceStatusText">Memeriksa dukungan WebXR &amp; kamera...</p>
+      </div>
+
+      <div class="info-block">
+        <h3>Panduan Singkat</h3>
+        <ul>
+          <li><strong>Kamera Live AR:</strong> Jalan langsung di browser pada Samsung, Huawei HarmonyOS, dan iPhone tanpa aplikasi tambahan.</li>
+          <li><strong>AR Deteksi Lantai (WebXR / ARCore):</strong> Mengunci posisi dino di lantai pada perangkat Android bersertifikat ARCore lewat koneksi HTTPS.</li>
+        </ul>
+      </div>
+
+      <div class="modal-actions-row">
+        <button type="button" class="btn-modal-primary" id="btnStartLiveCamera">
+          Kamera Live AR (Anti-Crash)
+        </button>
+        <button type="button" class="btn-modal-secondary" id="btnStartWebXR">
+          Coba ARCore Lantai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Error Kamera AR (R-27) -->
+  <div class="modal-overlay" id="arErrorModal" role="dialog" aria-modal="true" aria-labelledby="arErrorTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close-btn" data-close="arErrorModal" aria-label="Tutup dialog kendala kamera">&times;</button>
+      <div class="modal-head">
+        <h2 id="arErrorTitle">Kamera AR Belum Dapat Dibuka</h2>
+        <p>Ada izin atau syarat browser yang belum terpenuhi.</p>
+      </div>
+
+      <div class="info-block" style="background: var(--error-bg); border-color: var(--error-solid); color: var(--error-text);">
+        <p id="arErrorDetail">Izin kamera ditolak atau koneksi tidak memakai HTTPS.</p>
+      </div>
+
+      <div class="modal-actions-row">
+        <button type="button" class="btn-modal-primary" id="btnRetryLiveAR">Coba Kamera Lagi</button>
+        <button type="button" class="btn-modal-secondary" data-close="arErrorModal">Kembali ke 3D</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Mode Juri (I2ASPO 2026) -->
+  <div class="modal-overlay" id="juryModal" role="dialog" aria-modal="true" aria-labelledby="juryModalTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close-btn" data-close="juryModal" aria-label="Tutup dialog Mode Juri">&times;</button>
+      <div class="modal-head">
+        <h2 id="juryModalTitle">Jurassia AR - I2ASPO 2026</h2>
+        <p>Buku Cerita Bergambar Dinosaurus &amp; Visualisasi 3D WebAR via QR Code</p>
+      </div>
+
+      <div class="info-block">
+        <h3>Tim Peneliti &amp; Institusi</h3>
+        <p><strong>MTs Darul Qur'an Wahid Hasyim Yogyakarta</strong></p>
+        <p style="margin-top: 4px;">
+          Penyusun: Nida Dusturiya (Ketua), Khalwa Ghina Annaja, Lutfiyana Afrokhu Khasani, Nuha Arwa Kamelia, Ummu Rosyidah, Kayyisa Elma Mazea As Sakhiy.
+        </p>
+      </div>
+
+      <div class="info-block">
+        <h3>Latar Belakang Masalah</h3>
+        <p>
+          Anak usia 7 sampai 10 tahun berada pada fase operasional konkret (Piaget), sehingga memerlukan visualisasi spasial 3D yang interaktif di samping buku teks 2D untuk membantu pemahaman bentuk anatomi purba dan meningkatkan minat baca.
+        </p>
+      </div>
+
+      <div class="info-block">
+        <h3>Metodologi Pengembangan (Model 4D)</h3>
+        <ul>
+          <li><strong>Define:</strong> Analisis kebutuhan literasi sains anak usia 7 sampai 10 tahun.</li>
+          <li><strong>Design:</strong> Perancangan alur buku cerita bergambar, QR code, serta pemilihan 6 dinosaurus representatif.</li>
+          <li><strong>Develop:</strong> Optimasi aset GLB (ukuran file di bawah 1,8 MB per model), narasi suara anak (Piko &amp; Riri), Service Worker offline cache, dan fallback Kamera Live AR lintas perangkat.</li>
+          <li><strong>Disseminate:</strong> Uji keterbacaan, kestabilan perangkat, dan respon siswa.</li>
+        </ul>
+      </div>
+
+      <div class="modal-actions-row">
+        <button type="button" class="btn-modal-primary" data-close="juryModal">Tutup Mode Juri</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Biodata Dinosaurus -->
+  <div class="modal-overlay" id="factsModal" role="dialog" aria-modal="true" aria-labelledby="factsTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close-btn" data-close="factsModal" aria-label="Tutup dialog biodata">&times;</button>
+      <div class="modal-head">
+        <h2 id="factsTitle">T-Rex</h2>
+        <p id="factsScientific">Tyrannosaurus rex</p>
+      </div>
+
+      <div class="facts-grid">
+        <div class="fact-cell">
+          <div class="fact-label">Makanan</div>
+          <div class="fact-value" id="factsDiet">Karnivora</div>
+        </div>
+        <div class="fact-cell">
+          <div class="fact-label">Ukuran</div>
+          <div class="fact-value" id="factsSize">12 Meter</div>
+        </div>
+        <div class="fact-cell">
+          <div class="fact-label">Zaman</div>
+          <div class="fact-value" id="factsPeriod">Kapur Akhir</div>
+        </div>
+        <div class="fact-cell">
+          <div class="fact-label">Narator</div>
+          <div class="fact-value" id="factsNarrator">Piko</div>
+        </div>
+      </div>
+
+      <p class="fact-desc" id="factsDesc"></p>
+
+      <div class="modal-actions-row">
+        <button type="button" class="btn-modal-primary" id="btnFactsSpeech">Putar Fakta Unik</button>
+        <button type="button" class="btn-modal-secondary" id="btnFactsRoar">Putar Suara ROWR!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kuis Interaktif -->
+  <div class="modal-overlay" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close-btn" data-close="quizModal" aria-label="Tutup dialog kuis">&times;</button>
+      <div class="modal-head">
+        <h2 id="quizModalTitle">Kuis Tebak Dinosaurus</h2>
+        <p>Pilih jawaban yang paling tepat.</p>
+      </div>
+
+      <div class="quiz-question" id="quizQuestion"></div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- Modal QR Code -->
+  <div class="modal-overlay" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-box" style="text-align: center;">
+      <button type="button" class="modal-close-btn" data-close="qrModal" aria-label="Tutup dialog QR Code">&times;</button>
+      <div class="modal-head">
+        <h2 id="qrModalTitle">Scan untuk Membuka di HP</h2>
+        <p>Arahkan kamera HP untuk membuka halaman dinosaurus ini.</p>
+      </div>
+
+      <div class="qr-wrap">
+        <div id="qrcodeBox">Menyiapkan QR Code...</div>
+        <p id="qrUrlText" class="qr-url"></p>
+      </div>
+
+      <p style="font-size: 0.84rem; color: var(--text-sub); font-weight: 600;">
+        Mode Kamera Live AR berjalan optimal melalui tautan HTTPS (GitHub Pages).
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const DINOSAURS = [
+      {
+        id: 'trex',
+        name: 'T-Rex',
+        scientific: 'Tyrannosaurus rex',
+        icon: '🦖',
+        file: './jurassia_optimized_models/trex.glb',
+        sound: './sounds/trex.mp3',
+        period: 'Kapur Akhir (68-66 jt thn lalu)',
+        diet: 'Karnivora (Pemakan Daging)',
+        size: '12 Meter (Sebesar Bus)',
+        desc: 'T-Rex adalah raja dinosaurus paling perkasa! Giginya sangat besar setajam pisau dan rahangnya sanggup menghancurkan tulang mangsanya.',
+        narratorName: 'Piko',
+        narratorAudio: './sounds/piko-trex.mp3'
+      },
+      {
+        id: 'triceratops',
+        name: 'Triceratops',
+        scientific: 'Triceratops horridus',
+        icon: '🦏',
+        file: './jurassia_optimized_models/triceratops.glb',
+        sound: './sounds/triceratops.mp3',
+        period: 'Kapur Akhir (68-66 jt thn lalu)',
+        diet: 'Herbivora (Pemakan Tumbuhan)',
+        size: '9 Meter (12 Ton)',
+        desc: 'Triceratops punya 3 tanduk kokoh di wajahnya dan perisai leher bertulang keras untuk menangkis serangan pemangsa!',
+        narratorName: 'Riri',
+        narratorAudio: './sounds/riri-triceratops.mp3'
+      },
+      {
+        id: 'apatosaurus',
+        name: 'Apatosaurus',
+        scientific: 'Apatosaurus ajax',
+        icon: '🦕',
+        file: './jurassia_optimized_models/apatosaurus.glb',
+        sound: './sounds/apatosaurus.mp3',
+        period: 'Jura Akhir (150 jt thn lalu)',
+        diet: 'Herbivora (Pemakan Daun Tinggi)',
+        size: '22 Meter (Setinggi Gedung)',
+        desc: 'Apatosaurus si raksasa leher panjang! Ekornya bisa dicambukkan sangat kencang dan lehernya mampu meraih pucuk pohon tertinggi.',
+        narratorName: 'Riri',
+        narratorAudio: './sounds/riri-apatosaurus.mp3'
+      },
+      {
+        id: 'mosasaurus',
+        name: 'Mosasaurus',
+        scientific: 'Mosasaurus hoffmannii',
+        icon: '🌊',
+        file: './jurassia_optimized_models/mosasaurus.glb',
+        sound: './sounds/mosasaurus.mp3',
+        period: 'Kapur Akhir (82-66 jt thn lalu)',
+        diet: 'Karnivora Laut',
+        size: '15 Meter (14 Ton)',
+        desc: 'Mosasaurus bukan dinosaurus darat, melainkan monster samudra purba dengan ekor dayung raksasa dan gigi tajam ganda!',
+        narratorName: 'Piko',
+        narratorAudio: './sounds/piko-mosasaurus.mp3'
+      },
+      {
+        id: 'thalassomedon',
+        name: 'Thalassomedon',
+        scientific: 'Thalassomedon hanningtoni',
+        icon: '🐢',
+        file: './jurassia_optimized_models/thalassomedon.glb',
+        sound: './sounds/thalassomedon.mp3',
+        period: 'Kapur Akhir (95 jt thn lalu)',
+        diet: 'Piscivora (Pemakan Ikan)',
+        size: '12 Meter (Leher 6 Meter)',
+        desc: 'Thalassomedon adalah reptil laut purba yang memiliki 4 sirip dayung besar dan leher panjang mencapai setengah dari panjang tubuhnya!',
+        narratorName: 'Riri',
+        narratorAudio: './sounds/riri-thalassomedon.mp3'
+      },
+      {
+        id: 'archaeopteryx',
+        name: 'Archaeopteryx',
+        scientific: 'Archaeopteryx lithographica',
+        icon: '🦅',
+        file: './jurassia_optimized_models/archaeopteryx.glb',
+        sound: './sounds/archaeopteryx.mp3',
+        period: 'Jura Akhir (150 jt thn lalu)',
+        diet: 'Karnivora Kecil / Serangga',
+        size: '0,5 Meter (Sebesar Gagak)',
+        desc: 'Archaeopteryx adalah dinosaurus unik berbulu sayap yang merupakan nenek moyang burung modern!',
+        narratorName: 'Piko',
+        narratorAudio: './sounds/piko-archaeopteryx.mp3'
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: 'Siapakah raja dinosaurus pemakan daging yang rahangnya sangat kuat?',
+        options: ['Apatosaurus', 'T-Rex', 'Triceratops'],
+        ans: 1,
+        dinoId: 'trex'
+      },
+      {
+        q: 'Dinosaurus manakah yang memiliki 3 tanduk besar dan perisai leher bertulang?',
+        options: ['Triceratops', 'Mosasaurus', 'Archaeopteryx'],
+        ans: 0,
+        dinoId: 'triceratops'
+      },
+      {
+        q: 'Dinosaurus berleher panjang yang mampu menjangkau pucuk pohon adalah...',
+        options: ['T-Rex', 'Apatosaurus', 'Thalassomedon'],
+        ans: 1,
+        dinoId: 'apatosaurus'
+      },
+      {
+        q: 'Reptil laut purba dengan gigi ganda tajam dan ekor dayung raksasa adalah...',
+        options: ['Triceratops', 'Mosasaurus', 'Apatosaurus'],
+        ans: 1,
+        dinoId: 'mosasaurus'
+      },
+      {
+        q: 'Reptil laut dengan leher 6 meter dan 4 sirip dayung besar adalah...',
+        options: ['Thalassomedon', 'Archaeopteryx', 'T-Rex'],
+        ans: 0,
+        dinoId: 'thalassomedon'
+      },
+      {
+        q: 'Dinosaurus bersayap berbulu yang menjadi nenek moyang burung adalah...',
+        options: ['Archaeopteryx', 'Mosasaurus', 'Triceratops'],
+        ans: 0,
+        dinoId: 'archaeopteryx'
+      }
+    ];
+
+    const viewer = document.getElementById('viewer');
+    const dinoBar = document.getElementById('dinoBar');
+    const animSelector = document.getElementById('animSelector');
+    const btnAutoRotate = document.getElementById('btnAutoRotate');
+    const btnResetView = document.getElementById('btnResetView');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const errorOverlay = document.getElementById('errorOverlay');
+    const loadingBubble = document.getElementById('loadingBubble');
+    const loadingSubtext = document.getElementById('loadingSubtext');
+    const progressBarFill = document.getElementById('progressBarFill');
+    const narratorBadge = document.getElementById('narratorBadge');
+    const btnToggleBgm = document.getElementById('btnToggleBgm');
+    const bgmIcon = document.getElementById('bgmIcon');
+    const bgmText = document.getElementById('bgmText');
+    const arCameraFeed = document.getElementById('arCameraFeed');
+    const liveCameraBar = document.getElementById('liveCameraBar');
+    const toastEl = document.getElementById('toast');
+
+    let currentDinoIdx = 0;
+    let toastTimer = null;
+    let lastModalTrigger = null;
+    let activeCameraStream = null;
+    let webxrSupportedCache = null;
+    let qrScriptLoaded = false;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isConstrainedDevice = (
+      (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+      window.devicePixelRatio > 2
+    );
+
+    if (isConstrainedDevice) {
+      // Lower shadow cost on mid/low-end mobile GPUs (e.g. Mali-G72) to keep preview smooth.
+      viewer.setAttribute('shadow-intensity', '0.4');
+      viewer.setAttribute('minimum-render-scale', '0.65');
+    }
+
+    if (prefersReducedMotion) {
+      viewer.removeAttribute('auto-rotate');
+      btnAutoRotate.setAttribute('aria-pressed', 'false');
+    }
+
+    // Reusable single audio players prevent mobile memory leaks from repeated clicks.
+    const bgmAudio = new Audio('./sounds/bgm.mp3');
+    bgmAudio.loop = true;
+    bgmAudio.volume = 0.28;
+
+    const sfxPlayer = new Audio();
+    const yayyAudio = new Audio('./sounds/yayy.mp3');
+
+    function stopSfx() {
+      sfxPlayer.pause();
+      sfxPlayer.currentTime = 0;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+    }
+
+    function isHuaweiOrHarmony() {
+      const ua = navigator.userAgent || '';
+      return /huawei|harmonyos|hmscore|emui|\bels-|\bana-|\bnoh-|\blio-|\btas-|\bbrq-/i.test(ua);
+    }
+
+    async function checkWebXRSupport() {
+      if (webxrSupportedCache !== null) return webxrSupportedCache;
+      if (!navigator.xr || !window.isSecureContext) {
+        webxrSupportedCache = false;
+        return false;
+      }
+      try {
+        webxrSupportedCache = await navigator.xr.isSessionSupported('immersive-ar');
+      } catch (_) {
+        webxrSupportedCache = false;
+      }
+      return webxrSupportedCache;
+    }
+
+    function toggleBgm() {
+      if (!bgmAudio.paused) {
+        bgmAudio.pause();
+        btnToggleBgm.classList.remove('is-active');
+        btnToggleBgm.setAttribute('aria-pressed', 'false');
+        bgmIcon.textContent = '🎵';
+        bgmText.textContent = 'Musik';
+        showToast('Musik latar dimatikan.');
+      } else {
+        bgmAudio.play().then(() => {
+          btnToggleBgm.classList.add('is-active');
+          btnToggleBgm.setAttribute('aria-pressed', 'true');
+          bgmIcon.textContent = '🎶';
+          bgmText.textContent = 'Musik ON';
+          showToast('Musik latar dimainkan.');
+        }).catch(() => {
+          showToast('Audio belum bisa diputar. Ketuk tombol sekali lagi.');
+        });
+      }
+    }
+
+    function playCurrentRoar() {
+      const dino = DINOSAURS[currentDinoIdx];
+      stopSfx();
+      sfxPlayer.src = dino.sound;
+      sfxPlayer.play().then(() => {
+        showToast(`Suara ${dino.name} diputar.`);
+      }).catch(() => {
+        showToast(`Gagal memutar suara ${dino.name}. Ketuk sekali lagi atau cek volume.`);
+      });
+    }
+
+    function speakCurrentDino() {
+      const dino = DINOSAURS[currentDinoIdx];
+      stopSfx();
+      sfxPlayer.src = dino.narratorAudio;
+      sfxPlayer.play().then(() => {
+        showToast(`${dino.narratorName} membacakan fakta ${dino.name}.`);
+      }).catch(() => {
+        showToast(`Gagal memutar narasi ${dino.name}. Ketuk sekali lagi atau cek volume.`);
+      });
+    }
+
+    function renderSelector() {
+      dinoBar.innerHTML = '';
+      DINOSAURS.forEach((dino, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `dino-card ${idx === currentDinoIdx ? 'active' : ''}`;
+        btn.setAttribute('aria-pressed', idx === currentDinoIdx ? 'true' : 'false');
+        btn.innerHTML = `<span aria-hidden="true">${dino.icon}</span><span>${dino.name}</span>`;
+        btn.addEventListener('click', () => selectDino(idx));
+        dinoBar.appendChild(btn);
+      });
+    }
+
+    function showLoadingState(dino) {
+      errorOverlay.hidden = true;
+      loadingOverlay.hidden = false;
+      progressBarFill.style.width = '12%';
+      loadingBubble.textContent = `Menyiapkan ${dino.name}...`;
+      loadingSubtext.textContent = 'Mengunduh model 3D... 12%';
+    }
+
+    function hideLoadingState() {
+      loadingOverlay.hidden = true;
+    }
+
+    function showModelErrorState(dino) {
+      loadingOverlay.hidden = true;
+      document.getElementById('errorTitle').textContent = `Model ${dino.name} gagal dimuat`;
+      document.getElementById('errorMessage').textContent = 'Periksa koneksi internet Anda, lalu tekan tombol coba muat ulang.';
+      errorOverlay.hidden = false;
+    }
+
+    function updateFactsModal(dino) {
+      document.getElementById('factsTitle').textContent = `${dino.name}`;
+      document.getElementById('factsScientific').textContent = dino.scientific;
+      document.getElementById('factsDiet').textContent = dino.diet;
+      document.getElementById('factsSize').textContent = dino.size;
+      document.getElementById('factsPeriod').textContent = dino.period;
+      document.getElementById('factsNarrator').textContent = dino.narratorName;
+      document.getElementById('factsDesc').textContent = dino.desc;
+    }
+
+    function selectDino(idx, forceReload = false) {
+      stopSfx();
+      currentDinoIdx = idx;
+      const dino = DINOSAURS[idx];
+
+      narratorBadge.textContent = dino.narratorName;
+
+      if (forceReload || viewer.getAttribute('src') !== dino.file) {
+        showLoadingState(dino);
+        if (forceReload) viewer.removeAttribute('src');
+        viewer.src = dino.file;
+        viewer.alt = `Model 3D ${dino.name}`;
+      }
+
+      document.querySelectorAll('.dino-card').forEach((btn, i) => {
+        const active = i === idx;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      updateFactsModal(dino);
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('dino', dino.id);
+      window.history.replaceState({}, '', url);
+    }
+
+    viewer.addEventListener('progress', (e) => {
+      const pct = Math.max(12, Math.round(e.detail.totalProgress * 100));
+      progressBarFill.style.width = `${pct}%`;
+      loadingSubtext.textContent = `Mengunduh model 3D ${DINOSAURS[currentDinoIdx].name}: ${pct}%`;
+      if (pct >= 100) hideLoadingState();
+    });
+
+    viewer.addEventListener('load', () => {
+      progressBarFill.style.width = '100%';
+      hideLoadingState();
+      errorOverlay.hidden = true;
+
+      if (
+        navigator.serviceWorker &&
+        navigator.serviceWorker.controller &&
+        !(navigator.connection && navigator.connection.saveData)
+      ) {
+        setTimeout(() => {
+          navigator.serviceWorker.controller.postMessage({ type: 'START_IDLE_PRECACHE' });
+        }, 1200);
+      }
+
+      animSelector.innerHTML = '<option value="">Diam</option>';
+      const anims = viewer.availableAnimations || [];
+      if (anims.length > 0) {
+        anims.forEach((anim) => {
+          const opt = document.createElement('option');
+          opt.value = anim;
+          opt.textContent = anim;
+          animSelector.appendChild(opt);
+        });
+        const preferred = anims.find((a) => /idle/i.test(a)) || anims[0];
+        viewer.animationName = preferred;
+        animSelector.value = preferred;
+        viewer.play();
+      }
+      showToast(`${DINOSAURS[currentDinoIdx].name} siap ditampilkan.`);
+    });
+
+    viewer.addEventListener('error', () => {
+      showModelErrorState(DINOSAURS[currentDinoIdx]);
+    });
+
+    document.getElementById('btnRetryModel').addEventListener('click', () => {
+      selectDino(currentDinoIdx, true);
+    });
+
+    animSelector.addEventListener('change', (e) => {
+      if (e.target.value) {
+        viewer.animationName = e.target.value;
+        viewer.play();
+      } else {
+        viewer.pause();
+      }
+    });
+
+    btnAutoRotate.addEventListener('click', () => {
+      const enabled = viewer.hasAttribute('auto-rotate');
+      if (enabled) {
+        viewer.removeAttribute('auto-rotate');
+        btnAutoRotate.setAttribute('aria-pressed', 'false');
+      } else {
+        viewer.setAttribute('auto-rotate', '');
+        btnAutoRotate.setAttribute('aria-pressed', 'true');
+      }
+    });
+
+    btnResetView.addEventListener('click', () => {
+      viewer.cameraOrbit = '0deg 75deg 105%';
+      viewer.cameraTarget = 'auto auto auto';
+      viewer.fieldOfView = 'auto';
+    });
+
+    // Safe Live Camera AR Fallback (crash-free on HarmonyOS and mid/low-end phones)
+    async function startLiveCameraAR() {
+      stopLiveCameraAR(false);
+      closeModal('scanBaseModal');
+      closeModal('arErrorModal');
+
+      if (!window.isSecureContext) {
+        document.getElementById('arErrorDetail').textContent =
+          'Browser memblokir akses kamera di alamat HTTP non-localhost. Buka halaman melalui HTTPS (misalnya GitHub Pages) agar kamera dapat digunakan.';
+        openModal('arErrorModal', document.getElementById('btnLaunchAR'));
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById('arErrorDetail').textContent =
+          'Browser di perangkat ini tidak mendukung akses kamera web.';
+        openModal('arErrorModal', document.getElementById('btnLaunchAR'));
+        return;
+      }
+
+      try {
+        // Cap stream at 720p to prevent GPU/thermal overload on mid-low end Androids.
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+        activeCameraStream = stream;
+        arCameraFeed.srcObject = stream;
+        arCameraFeed.classList.add('active');
+        document.body.classList.add('camera-ar-active');
+        liveCameraBar.classList.add('active');
+        await arCameraFeed.play().catch(() => {});
+        showToast('Kamera Live AR aktif.');
+      } catch (err) {
+        const msg = err && err.name === 'NotAllowedError'
+          ? 'Izin kamera belum diberikan. Izinkan akses kamera di pengaturan browser lalu coba lagi.'
+          : 'Kamera belakang tidak dapat diakses saat ini. Tutup aplikasi kamera lain lalu coba lagi.';
+        document.getElementById('arErrorDetail').textContent = msg;
+        openModal('arErrorModal', document.getElementById('btnLaunchAR'));
+      }
+    }
+
+    function stopLiveCameraAR(announce = true) {
+      if (activeCameraStream) {
+        activeCameraStream.getTracks().forEach((track) => track.stop());
+        activeCameraStream = null;
+      }
+      arCameraFeed.srcObject = null;
+      arCameraFeed.classList.remove('active');
+      document.body.classList.remove('camera-ar-active');
+      liveCameraBar.classList.remove('active');
+      if (announce) showToast('Keluar dari Kamera Live AR.');
+    }
+
+    async function launchNativeAROrFallback() {
+      stopLiveCameraAR(false);
+      const isHuawei = isHuaweiOrHarmony();
+      const hasWebXR = await checkWebXRSupport();
+
+      // HarmonyOS/Huawei devices lack native ARCore framework hooks and crash on Scene Viewer intents.
+      if (isHuawei) {
+        await startLiveCameraAR();
+        return;
+      }
+
+      if (hasWebXR && viewer.canActivateAR) {
+        try {
+          await viewer.activateAR();
+          return;
+        } catch (_) {
+          await startLiveCameraAR();
+          return;
+        }
+      }
+
+      // On non-HTTPS local LAN or non-WebXR phones, default directly to safe Live Camera AR.
+      await startLiveCameraAR();
+    }
+
+    function launchSceneViewerExplicit() {
+      // Pause background rendering and audio before spawning external Scene Viewer to avoid M31 OOM.
+      viewer.removeAttribute('auto-rotate');
+      btnAutoRotate.setAttribute('aria-pressed', 'false');
+      viewer.pause();
+      stopSfx();
+
+      const dino = DINOSAURS[currentDinoIdx];
+      const modelUrl = new URL(dino.file, window.location.href).href;
+      const title = encodeURIComponent(`Dinosaurus ${dino.name}`);
+      const fallbackUrl = encodeURIComponent(window.location.href);
+      const intentUrl = `intent://arvr.google.com/scene-viewer/1.0?file=${encodeURIComponent(modelUrl)}&mode=ar_only&title=${title}&resizable=true#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${fallbackUrl};end;`;
+      window.location.href = intentUrl;
+    }
+
+    document.getElementById('btnLaunchAR').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      launchNativeAROrFallback();
+    });
+
+    viewer.addEventListener('ar-status', (event) => {
+      if (event.detail.status === 'failed') {
+        showToast('ARCore tidak tersedia, beralih ke Kamera Live AR...');
+        startLiveCameraAR();
+      } else if (event.detail.status === 'object-placed') {
+        showToast(`${DINOSAURS[currentDinoIdx].name} berhasil ditempatkan.`);
+      }
+    });
+
+    document.getElementById('btnExitLiveAR').addEventListener('click', () => stopLiveCameraAR(true));
+    document.getElementById('btnStartLiveCamera').addEventListener('click', startLiveCameraAR);
+    document.getElementById('btnRetryLiveAR').addEventListener('click', startLiveCameraAR);
+
+    document.getElementById('btnStartWebXR').addEventListener('click', async () => {
+      closeModal('scanBaseModal');
+      if (isHuaweiOrHarmony()) {
+        showToast('Perangkat Huawei/HarmonyOS disarankan memakai Kamera Live AR.');
+        await startLiveCameraAR();
+        return;
+      }
+      const hasWebXR = await checkWebXRSupport();
+      if (hasWebXR && viewer.canActivateAR) {
+        try {
+          await viewer.activateAR();
+          return;
+        } catch (_) {
+          // Fall through to explicit Scene Viewer if user requested ARCore floor mode.
+        }
+      }
+      if (/android/i.test(navigator.userAgent)) {
+        launchSceneViewerExplicit();
+      } else {
+        await startLiveCameraAR();
+      }
+    });
+
+    async function openScanBaseModal(trigger) {
+      const dino = DINOSAURS[currentDinoIdx];
+      document.getElementById('scanModalDinoName').textContent = dino.name;
+      const statusText = document.getElementById('arDeviceStatusText');
+      if (isHuaweiOrHarmony()) {
+        statusText.textContent = 'Terdeteksi perangkat Huawei / HarmonyOS. Mode Kamera Live AR direkomendasikan agar bebas force close.';
+      } else if (await checkWebXRSupport()) {
+        statusText.textContent = 'WebXR ARCore didukung melalui HTTPS. Anda bisa memakai ARCore Lantai atau Kamera Live AR.';
+      } else if (!window.isSecureContext) {
+        statusText.textContent = 'Tautan memakai HTTP non-localhost. Akses kamera browser dan WebXR memerlukan tautan HTTPS (GitHub Pages).';
+      } else {
+        statusText.textContent = 'Perangkat siap memakai Mode Kamera Live AR secara langsung.';
+      }
+      openModal('scanBaseModal', trigger);
+    }
+
+    // Quiz
+    let quizIdx = 0;
+    function loadQuizQuestion(idx) {
+      quizIdx = idx;
+      const q = QUIZ_QUESTIONS[idx];
+      document.getElementById('quizQuestion').textContent = q.q;
+      const optsEl = document.getElementById('quizOptions');
+      optsEl.innerHTML = '';
+      document.getElementById('quizFeedback').textContent = '';
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-btn';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => answerQuiz(i));
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function answerQuiz(chosenIdx) {
+      const q = QUIZ_QUESTIONS[quizIdx];
+      const buttons = document.querySelectorAll('.quiz-btn');
+      const feedback = document.getElementById('quizFeedback');
+
+      buttons.forEach((b) => b.classList.remove('wrong'));
+      if (chosenIdx === q.ans) {
+        yayyAudio.currentTime = 0;
+        yayyAudio.play().catch(() => {});
+        buttons[chosenIdx].classList.add('correct');
+        feedback.style.color = 'var(--ar-green)';
+        feedback.textContent = 'Benar! Menampilkan dinosaurusnya...';
+        setTimeout(() => {
+          const targetIdx = DINOSAURS.findIndex((d) => d.id === q.dinoId);
+          if (targetIdx !== -1) selectDino(targetIdx);
+          closeModal('quizModal');
+        }, 1100);
+      } else {
+        buttons[chosenIdx].classList.add('wrong');
+        feedback.style.color = 'var(--error-text)';
+        feedback.textContent = 'Belum tepat, silakan coba pilihan lain.';
+      }
+    }
+
+    // Lazy-load QR generator only when the user opens the QR modal.
+    function ensureQRCodeScript() {
+      if (qrScriptLoaded || window.QRCode) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+        s.onload = () => {
+          qrScriptLoaded = true;
+          resolve();
+        };
+        s.onerror = reject;
+        document.body.appendChild(s);
+      });
+    }
+
+    async function openQRModal(trigger) {
+      const url = window.location.href;
+      document.getElementById('qrUrlText').textContent = url;
+      const box = document.getElementById('qrcodeBox');
+      box.textContent = 'Menyiapkan QR Code...';
+      openModal('qrModal', trigger);
+      try {
+        await ensureQRCodeScript();
+        box.innerHTML = '';
+        new window.QRCode(box, {
+          text: url,
+          width: 176,
+          height: 176,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      } catch (_) {
+        box.textContent = 'QR Code gagal dimuat saat offline. Gunakan URL di bawah ini.';
+      }
+    }
+
+    // Modal accessibility (focus + Escape + backdrop click)
+    function openModal(id, triggerEl = null) {
+      lastModalTrigger = triggerEl || document.activeElement;
+      const modal = document.getElementById(id);
+      modal.classList.add('open');
+      const closeBtn = modal.querySelector('.modal-close-btn');
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal || !modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+        lastModalTrigger.focus();
+        lastModalTrigger = null;
+      }
+    }
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+    });
+
+    document.querySelectorAll('.modal-overlay').forEach((overlay) => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal(overlay.id);
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.open').forEach((m) => closeModal(m.id));
+      }
+    });
+
+    // Event bindings
+    btnToggleBgm.addEventListener('click', toggleBgm);
+    document.getElementById('btnRoar').addEventListener('click', playCurrentRoar);
+    document.getElementById('btnSpeech').addEventListener('click', speakCurrentDino);
+    document.getElementById('btnFactsRoar').addEventListener('click', playCurrentRoar);
+    document.getElementById('btnFactsSpeech').addEventListener('click', speakCurrentDino);
+    document.getElementById('btnScanBase').addEventListener('click', (e) => openScanBaseModal(e.currentTarget));
+    document.getElementById('btnFacts').addEventListener('click', (e) => openModal('factsModal', e.currentTarget));
+    document.getElementById('btnJury').addEventListener('click', (e) => openModal('juryModal', e.currentTarget));
+    document.getElementById('btnQR').addEventListener('click', (e) => openQRModal(e.currentTarget));
+    document.getElementById('btnQuiz').addEventListener('click', (e) => {
+      loadQuizQuestion(Math.floor(Math.random() * QUIZ_QUESTIONS.length));
+      openModal('quizModal', e.currentTarget);
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch((err) => {
+          console.warn('[Jurassia AR] Service Worker error:', err);
+        });
+      });
+    }
+
+    window.addEventListener('online', () => showToast('Terhubung kembali ke internet.'));
+    window.addEventListener('offline', () => showToast('Mode offline aktif.'));
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && viewer.loaded && animSelector.value) {
+        viewer.play();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSelector();
+      const params = new URLSearchParams(window.location.search);
+      const dinoParam = params.get('dino');
+      let startIdx = 0;
+      if (dinoParam) {
+        const found = DINOSAURS.findIndex((d) => d.id.toLowerCase() === dinoParam.toLowerCase());
+        if (found !== -1) startIdx = found;
+      }
+      selectDino(startIdx, true);
+    });
+  </script>
+</body>
+</html>

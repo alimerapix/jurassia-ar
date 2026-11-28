@@ -1,0 +1,17 @@
+# Temporary and office files
+~$*
+*.tmp
+*.zip
+*.docx
+*.exe
+.DS_Store
+Thumbs.db
+
+# Large raw source models (optimized versions in jurassia_optimized_models are tracked)
+Rampaging T-Rex.glb
+
+trex-3D-github/
+
+# Local backup directory
+backup_before_spawn_scan/
+anti-slop/
