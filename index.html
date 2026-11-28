@@ -57,6 +57,21 @@
 
     body.camera-ar-active {
       background: #000000;
+      overflow: hidden;
+    }
+
+    body.camera-ar-active .top-header,
+    body.camera-ar-active .bottom-dock {
+      display: none !important;
+    }
+
+    body.camera-ar-active .stage-main {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 10;
+      background: transparent !important;
     }
 
     button,
@@ -217,7 +232,7 @@
       width: 100%;
       height: 100%;
       z-index: 2;
-      transform-origin: center center;
+      transform-origin: center 72%;
       will-change: transform;
       transition: opacity 0.2s ease;
     }
@@ -230,20 +245,26 @@
     .ar-floor-ellipse {
       position: absolute;
       left: 50%;
-      bottom: 18%;
-      width: 180px;
-      height: 52px;
+      bottom: 20%;
+      width: 220px;
+      height: 58px;
       transform: translateX(-50%);
       border-radius: 50%;
-      border: 2px dashed rgba(255, 255, 255, 0.72);
-      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0) 70%);
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.28) 45%, rgba(0, 0, 0, 0) 75%);
+      filter: blur(3px);
       pointer-events: none;
       display: none;
       z-index: 1;
+      transition: border 0.15s ease, box-shadow 0.15s ease;
     }
 
     .ar-floor-ellipse.active {
       display: block;
+    }
+
+    .ar-floor-ellipse.is-moving {
+      border: 2px dashed rgba(56, 189, 248, 0.85);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
     }
 
     model-viewer {
@@ -349,19 +370,55 @@
     }
 
     .ar-scan-reticle {
-      width: 168px;
-      height: 168px;
+      position: relative;
+      width: 190px;
+      height: 190px;
       display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: none;
+      transform: perspective(400px) rotateX(48deg);
+    }
+
+    .scan-grid-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(56, 189, 248, 0.75);
+      animation: spinReticle 12s linear infinite;
+    }
+
+    .scan-pulse-wave {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.85);
+      animation: pulseScan 2.2s ease-out infinite;
     }
 
     .ar-scan-reticle svg {
       width: 100%;
       height: 100%;
-      color: #ffffff;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+      color: #38bdf8;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.7));
+    }
+
+    @keyframes spinReticle {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseScan {
+      0% { transform: scale(0.5); opacity: 1; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    .btn-place-primary {
+      background: var(--brand);
+      border-color: #ffffff;
+      font-weight: 700;
+      padding: 10px 18px;
     }
 
     .ar-scan-bottom {
@@ -1150,29 +1207,30 @@
       <!-- Sony Xperia-style Pre-Spawn Surface Scan HUD -->
       <div class="ar-scan-hud" id="arScanHud" role="region" aria-label="Pemindaian permukaan kamera AR">
         <div class="ar-scan-top">
-          <strong id="scanStatusTitle" style="font-size: 0.88rem;">Memindai Area Permukaan</strong>
+          <strong id="scanStatusTitle" style="font-size: 0.88rem;">Pindai Permukaan Lantai / Meja</strong>
           <button type="button" class="btn-exit-camera" id="btnCancelScan">Batal</button>
         </div>
 
         <div class="ar-scan-reticle" aria-hidden="true">
-          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3">
-            <path d="M10 30 V10 H30" />
-            <path d="M70 10 H90 V30" />
-            <path d="M90 70 V90 H70" />
-            <path d="M30 90 H10 V70" />
-            <circle cx="50" cy="50" r="6" stroke-width="2.5" />
-            <line x1="50" y1="36" x2="50" y2="64" stroke-width="2" />
-            <line x1="36" y1="50" x2="64" y2="50" stroke-width="2" />
+          <div class="scan-grid-ring"></div>
+          <div class="scan-pulse-wave"></div>
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 30 V12 H30" />
+            <path d="M70 12 H88 V30" />
+            <path d="M88 70 V88 H70" />
+            <path d="M30 88 H12 V70" />
+            <circle cx="50" cy="50" r="14" stroke-dasharray="4 4" />
+            <circle cx="50" cy="50" r="4" fill="currentColor" />
           </svg>
         </div>
 
         <div class="ar-scan-bottom">
-          <p id="scanHintText">Arahkan kamera ke meja atau lantai, lalu gerakkan HP perlahan ke kiri dan kanan hingga area terkunci.</p>
+          <p id="scanHintText">Arahkan kamera ke meja atau lantai. Ketuk layar atau tombol di bawah untuk menempatkan dino.</p>
           <div class="scan-progress-track">
             <div class="scan-progress-fill" id="scanProgressFill"></div>
           </div>
           <div class="scan-actions">
-            <button type="button" class="btn-live-sm" id="btnLockAnchorNow">Kunci Posisi Sekarang (<span id="scanPctLabel">0%</span>)</button>
+            <button type="button" class="btn-live-sm btn-place-primary" id="btnLockAnchorNow">Tempatkan Dino di Sini (<span id="scanPctLabel">0%</span>)</button>
           </div>
         </div>
       </div>
@@ -1180,19 +1238,32 @@
       <!-- Live Locked AR Header & Scale Bar -->
       <div class="live-camera-bar" id="liveCameraBar" role="region" aria-label="Kontrol Kamera AR Terkunci">
         <div class="live-camera-info">
-          <strong id="liveAnchorStatus">Posisi AR Terkunci</strong>
-          <span>Arahkan HP ke area yang dipindai untuk melihat dino.</span>
+          <strong id="liveAnchorStatus">Posisi Terkunci di Lantai</strong>
+          <span id="liveAnchorSub">Arahkan kamera ke lantai untuk melihat dino.</span>
         </div>
         <div class="live-bar-btns">
+          <button type="button" class="btn-live-sm" id="btnSwitchCamera" style="display: none;" title="Ganti Lensa Kamera" aria-label="Ganti Lensa Kamera">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span id="btnSwitchCameraLabel">Utama (1x)</span>
+          </button>
           <button type="button" class="btn-live-sm" id="btnRescanAnchor">Pindai Ulang</button>
           <button type="button" class="btn-exit-camera" id="btnExitLiveAR">Keluar</button>
         </div>
       </div>
 
-      <div class="live-tune-bar" id="liveTuneBar" role="group" aria-label="Pengaturan ukuran AR">
+      <div class="live-tune-bar" id="liveTuneBar" role="group" aria-label="Pengaturan posisi dan ukuran AR">
+        <button type="button" class="btn-live-sm" id="btnArLockToggle" aria-label="Buka kunci untuk memindahkan posisi dino">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"></path>
+          </svg>
+          <span id="arLockLabel">Pindahkan</span>
+        </button>
         <button type="button" class="btn-live-sm" id="btnArScaleDown" aria-label="Perkecil ukuran dino">Perkecil</button>
-        <button type="button" class="btn-live-sm" id="btnArCenter" aria-label="Pusatkan ulang posisi dino">Pusatkan</button>
         <button type="button" class="btn-live-sm" id="btnArScaleUp" aria-label="Perbesar ukuran dino">Perbesar</button>
+        <button type="button" class="btn-live-sm" id="btnArCenter" aria-label="Pusatkan posisi dino ke tengah lantai">Pusatkan</button>
       </div>
 
       <!-- 3D Model Container (moved/stabilized in world coordinates when AR anchor is locked) -->
@@ -1898,7 +1969,7 @@
     });
 
     // ------------------------------------------------------------------
-    // Sony Xperia-style Pre-Spawn Surface Scan & World-Locked Camera AR
+    // Sony Xperia-style Pre-Spawn Surface Scan & Ground-Locked Camera AR
     // ------------------------------------------------------------------
     const arState = {
       phase: 'IDLE', // 'IDLE' | 'SCANNING' | 'LOCKED'
@@ -1907,49 +1978,46 @@
       alpha: 0,
       beta: 70,
       gamma: 0,
-      prevAlpha: null,
-      prevBeta: null,
-      anchorAlpha: 0,
-      anchorBeta: 70,
-      smoothX: 0,
-      smoothY: 0,
-      flowX: 0,
-      flowY: 0,
-      userScale: 0.92,
+      anchorX: 0,
+      anchorY: 30, // positioned slightly lower for natural floor perspective
+      userScale: 0.95,
+      isLockedPosition: true,
       scanProgress: 0,
       scanStartTime: 0,
-      prevFrameLuma: null,
-      lastOrbitSyncTime: 0
+      prevFrameLuma: null
     };
+
+    let arRearCameras = [];
+    let currentRearCamIdx = 0;
+    let isDraggingAR = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let origAnchorX = 0;
+    let origAnchorY = 0;
 
     const flowCanvas = document.createElement('canvas');
     flowCanvas.width = 64;
     flowCanvas.height = 48;
     const flowCtx = flowCanvas.getContext('2d', { willReadFrequently: true });
 
-    function wrapDeg180(deg) {
-      let d = ((deg + 180) % 360 + 360) % 360 - 180;
-      return d;
-    }
-
     function clamp(v, min, max) {
       return Math.max(min, Math.min(max, v));
     }
 
     function onDeviceOrientation(e) {
-      if (e.alpha === null || e.beta === null) return;
+      if (e.beta === null) return;
       arState.hasGyro = true;
-      arState.alpha = e.alpha;
+      arState.alpha = e.alpha || 0;
       arState.beta = e.beta;
       arState.gamma = e.gamma || 0;
     }
 
-    // Extracts downscaled luma frame, texture energy, and coarse optical shift in <1.5ms.
+    // Extracts downscaled luma frame and texture contrast energy in <1.5ms.
     function sampleCameraMotion() {
       const vw = arCameraFeed.videoWidth;
       const vh = arCameraFeed.videoHeight;
       if (!vw || !vh || arCameraFeed.readyState < 2) {
-        return { ready: false, textureScore: 0, dx: 0, dy: 0 };
+        return { ready: false, textureScore: 0 };
       }
       const w = 64;
       const h = 48;
@@ -1960,7 +2028,7 @@
         luma[i] = (rgba[j] * 77 + rgba[j + 1] * 150 + rgba[j + 2] * 29) >> 8;
       }
 
-      // Compute center region contrast energy to distinguish real table/floor from dark/covered lens.
+      // Compute center region contrast energy to verify real table/floor texture
       let edgeSum = 0;
       for (let y = 10; y < h - 10; y += 2) {
         for (let x = 12; x < w - 12; x += 2) {
@@ -1969,80 +2037,49 @@
         }
       }
       const textureScore = edgeSum / ((w - 24) * (h - 20) * 0.25);
-
-      let bestDx = 0;
-      let bestDy = 0;
-      if (arState.prevFrameLuma) {
-        const prev = arState.prevFrameLuma;
-        let bestSad = Infinity;
-        const maxShift = 4;
-        for (let sy = -maxShift; sy <= maxShift; sy++) {
-          for (let sx = -maxShift; sx <= maxShift; sx++) {
-            let sad = 0;
-            for (let y = 12; y < h - 12; y += 2) {
-              const row = y * w;
-              const prow = (y - sy) * w;
-              for (let x = 16; x < w - 16; x += 2) {
-                sad += Math.abs(luma[row + x] - prev[prow + (x - sx)]);
-              }
-            }
-            if (sad < bestSad) {
-              bestSad = sad;
-              bestDx = sx;
-              bestDy = sy;
-            }
-          }
-        }
-      }
-      arState.prevFrameLuma = luma;
-
-      const stageW = stageMain.clientWidth || 360;
-      const stageH = stageMain.clientHeight || 480;
-      return {
-        ready: true,
-        textureScore,
-        dx: (bestDx / w) * stageW,
-        dy: (bestDy / h) * stageH
-      };
+      return { ready: true, textureScore };
     }
 
-    function lockARAnchor() {
-      arState.phase = 'LOCKED';
-      arState.anchorAlpha = arState.alpha;
-      arState.anchorBeta = arState.beta;
-      arState.smoothX = 0;
-      arState.smoothY = 0;
-      arState.flowX = 0;
-      arState.flowY = 0;
-      arState.userScale = 0.92;
+    function updateARTransform() {
+      arStageWrap.style.transform = `translate3d(${arState.anchorX.toFixed(1)}px, ${arState.anchorY.toFixed(1)}px, 0) scale(${arState.userScale.toFixed(3)})`;
+    }
 
-      // Pause auto-rotate in AR so the dino remains planted facing consistently in the room.
+    function lockARAnchor(tapX, tapY) {
+      arState.phase = 'LOCKED';
+      if (typeof tapX === 'number' && typeof tapY === 'number') {
+        arState.anchorX = tapX;
+        arState.anchorY = tapY;
+      }
+      arState.isLockedPosition = true;
+
+      // Pause auto-rotate in AR so dino stays planted
       viewer.removeAttribute('auto-rotate');
       btnAutoRotate.setAttribute('aria-pressed', 'false');
-      viewer.cameraOrbit = '0deg 75deg 115%';
+      viewer.cameraOrbit = '0deg 75deg 105%';
 
       arScanHud.classList.remove('active');
       arStageWrap.classList.remove('is-hidden-for-scan');
-      arStageWrap.style.transform = `translate3d(0px, 0px, 0) scale(${arState.userScale})`;
       arFloorEllipse.classList.add('active');
+      arFloorEllipse.classList.remove('is-moving');
+
+      updateARTransform();
+      updateLockToggleBtn();
+
       liveCameraBar.classList.add('active');
       liveTuneBar.classList.add('active');
-      showToast(`Posisi ${DINOSAURS[currentDinoIdx].name} terkunci di area ini.`);
+      updateCameraSwitchBtn();
+
+      showToast(`Posisi ${DINOSAURS[currentDinoIdx].name} terkunci di lantai.`);
     }
 
     function beginScanningPhase() {
       arState.phase = 'SCANNING';
       arState.scanProgress = 0;
       arState.scanStartTime = performance.now();
-      arState.prevAlpha = null;
-      arState.prevBeta = null;
-      arState.prevFrameLuma = null;
-      arState.smoothX = 0;
-      arState.smoothY = 0;
 
       scanProgressFill.style.width = '0%';
       scanPctLabel.textContent = '0%';
-      scanHintText.textContent = 'Arahkan kamera ke meja atau lantai, lalu gerakkan HP perlahan ke kiri dan kanan hingga area terkunci.';
+      scanHintText.textContent = 'Arahkan kamera ke meja atau lantai. Ketuk layar atau tombol di bawah untuk menempatkan dino.';
 
       arStageWrap.classList.add('is-hidden-for-scan');
       arFloorEllipse.classList.remove('active');
@@ -2063,95 +2100,168 @@
         return;
       }
 
-      const motion = sampleCameraMotion();
-
       if (arState.phase === 'SCANNING') {
-        let angularDelta = 0;
-        if (arState.hasGyro) {
-          if (arState.prevAlpha !== null) {
-            angularDelta = Math.abs(wrapDeg180(arState.alpha - arState.prevAlpha)) + Math.abs(arState.beta - arState.prevBeta);
-          }
-          arState.prevAlpha = arState.alpha;
-          arState.prevBeta = arState.beta;
-        }
-
-        const visualShift = Math.hypot(motion.dx, motion.dy);
-        const hasSurfaceTexture = motion.ready && motion.textureScore > 2.5;
+        const motion = sampleCameraMotion();
         const elapsedSec = (now - arState.scanStartTime) / 1000;
-
-        if (hasSurfaceTexture) {
-          const motionGain = clamp(angularDelta * 1.4 + visualShift * 0.45, 0.25, 3.8);
-          arState.scanProgress = clamp(arState.scanProgress + motionGain, 0, 100);
-        } else if (elapsedSec > 1.2) {
-          scanHintText.textContent = 'Pastikan ruangan cukup terang dan arahkan kamera ke permukaan meja atau lantai.';
-        }
+        const progressInc = motion.ready && motion.textureScore > 2.0 ? 1.6 : 0.8;
+        arState.scanProgress = clamp(arState.scanProgress + progressInc, 0, 100);
 
         const pct = Math.round(arState.scanProgress);
         scanProgressFill.style.width = `${pct}%`;
         scanPctLabel.textContent = `${pct}%`;
 
-        if (pct >= 100) {
-          lockARAnchor();
+        if (pct >= 100 && elapsedSec > 2.8) {
+          lockARAnchor(0, 30);
+          return;
         }
       } else if (arState.phase === 'LOCKED') {
-        const stageW = stageMain.clientWidth || 360;
-        const stageH = stageMain.clientHeight || 480;
-        const focalPx = stageW / (2 * Math.tan((30 * Math.PI) / 180));
-
-        let targetX = 0;
-        let targetY = 0;
-        let visible = true;
-
-        if (arState.hasGyro) {
-          const dYaw = wrapDeg180(arState.alpha - arState.anchorAlpha);
-          const dPitch = clamp(arState.beta - arState.anchorBeta, -55, 55);
-
-          if (Math.abs(dYaw) > 72) {
-            visible = false;
-          }
-
-          const gyroX = Math.tan((clamp(dYaw, -65, 65) * Math.PI) / 180) * focalPx;
-          const gyroY = Math.tan((clamp(dPitch, -50, 50) * Math.PI) / 180) * focalPx * 0.85;
-
-          // Use damped optical flow for small lateral shifts without drifting long-term gyro anchor.
-          arState.flowX = clamp(arState.flowX * 0.92 + motion.dx * 0.45, -60, 60);
-          arState.flowY = clamp(arState.flowY * 0.92 + motion.dy * 0.45, -45, 45);
-
-          targetX = clamp(gyroX + arState.flowX, -stageW * 0.9, stageW * 0.9);
-          targetY = clamp(gyroY + arState.flowY, -stageH * 0.75, stageH * 0.75);
-
-          // Sync 3D model perspective gently at ~15Hz so WebGL doesn't churn orbit attributes every frame.
-          if (now - arState.lastOrbitSyncTime > 65) {
-            arState.lastOrbitSyncTime = now;
-            const orbitTheta = (-dYaw * 0.65).toFixed(1);
-            const orbitPhi = clamp(75 - dPitch * 0.55, 25, 110).toFixed(1);
-            viewer.cameraOrbit = `${orbitTheta}deg ${orbitPhi}deg 115%`;
-          }
-        } else {
-          // Devices without gyroscope rely directly on real-time optical flow lock.
-          arState.flowX = clamp(arState.flowX + motion.dx, -stageW * 0.75, stageW * 0.75);
-          arState.flowY = clamp(arState.flowY + motion.dy, -stageH * 0.65, stageH * 0.65);
-          targetX = arState.flowX;
-          targetY = arState.flowY;
+        // Dino remains locked in place on the floor plane.
+        // Subtle natural vertical perspective when tilting device:
+        if (arState.hasGyro && Math.abs(arState.beta - 70) > 1) {
+          const phi = clamp(75 - (arState.beta - 70) * 0.18, 62, 86).toFixed(1);
+          viewer.cameraOrbit = `0deg ${phi}deg 105%`;
         }
-
-        arState.smoothX += (targetX - arState.smoothX) * 0.28;
-        arState.smoothY += (targetY - arState.smoothY) * 0.28;
-
-        arStageWrap.style.opacity = visible ? '1' : '0';
-        arStageWrap.style.transform = `translate3d(${arState.smoothX.toFixed(1)}px, ${arState.smoothY.toFixed(1)}px, 0) scale(${arState.userScale.toFixed(3)})`;
       }
 
       arState.rafId = requestAnimationFrame(arTrackingLoop);
+    }
+
+    function toggleARPositionLock() {
+      arState.isLockedPosition = !arState.isLockedPosition;
+      updateLockToggleBtn();
+      if (arState.isLockedPosition) {
+        arFloorEllipse.classList.remove('is-moving');
+        showToast('Posisi dino terkunci di lantai.');
+      } else {
+        arFloorEllipse.classList.add('is-moving');
+        showToast('Mode geser aktif: seret dino di layar untuk memindahkan posisinya.');
+      }
+    }
+
+    function updateLockToggleBtn() {
+      const btn = document.getElementById('btnArLockToggle');
+      const label = document.getElementById('arLockLabel');
+      if (!btn || !label) return;
+      if (arState.isLockedPosition) {
+        label.textContent = 'Pindahkan';
+        btn.setAttribute('aria-pressed', 'false');
+        btn.setAttribute('title', 'Buka kunci untuk menggeser posisi dino di lantai');
+      } else {
+        label.textContent = 'Kunci';
+        btn.setAttribute('aria-pressed', 'true');
+        btn.setAttribute('title', 'Kunci posisi dino di lantai');
+      }
+    }
+
+    function scoreRearCamera(device, index) {
+      const lbl = (device.label || '').toLowerCase();
+      let score = 100 - index * 10;
+      // Heavily penalize telephoto, periscope, zoom, macro, depth, tof, aux
+      if (/tele|zoom|periscope|5x|3x|10x|macro|depth|tof|aux|ir|virtual/i.test(lbl)) {
+        score -= 1000;
+      }
+      // Penalize ultra-wide slightly so standard 1x wide is favored
+      if (/ultra|super\s*wide/i.test(lbl)) {
+        score -= 150;
+      }
+      // Strongly reward standard main 1x / camera 0
+      if (/camera2\s*0\b|camera\s*0\b|0,\s*facing\s*back|back\s*0\b|rear\s*0\b/i.test(lbl)) {
+        score += 800;
+      }
+      if (/main|primary|standard|utama/i.test(lbl)) {
+        score += 600;
+      }
+      if (/\bwide\b/i.test(lbl) && !/ultra/i.test(lbl)) {
+        score += 250;
+      }
+      return score;
+    }
+
+    function getCleanCameraName(device, score) {
+      const lbl = (device.label || '').toLowerCase();
+      if (/tele|zoom|periscope|5x|3x/i.test(lbl)) return 'Telefoto (5x)';
+      if (/ultra|super\s*wide/i.test(lbl)) return 'Ultra-Wide';
+      if (/macro/i.test(lbl)) return 'Makro';
+      if (score > 300 || /main|primary|utama|camera2\s*0|camera\s*0|0,\s*facing/i.test(lbl)) return 'Utama (1x)';
+      return 'Kamera Belakang';
+    }
+
+    async function discoverRearCameras() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+        return [];
+      }
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter((d) => d.kind === 'videoinput');
+        if (!videoInputs.length) return [];
+
+        const frontRegex = /front|depan|user|selfie|facing\s*front/i;
+        const candidates = [];
+
+        videoInputs.forEach((dev, idx) => {
+          const lbl = (dev.label || '').toLowerCase();
+          if (!frontRegex.test(lbl)) {
+            const score = scoreRearCamera(dev, idx);
+            candidates.push({
+              deviceId: dev.deviceId,
+              label: dev.label || `Kamera ${idx + 1}`,
+              cleanName: getCleanCameraName(dev, score),
+              score
+            });
+          }
+        });
+
+        candidates.sort((a, b) => b.score - a.score);
+        return candidates;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function updateCameraSwitchBtn() {
+      const btn = document.getElementById('btnSwitchCamera');
+      const label = document.getElementById('btnSwitchCameraLabel');
+      if (!btn || !label) return;
+      if (arRearCameras.length > 1) {
+        btn.style.display = 'inline-flex';
+        const activeCam = arRearCameras[currentRearCamIdx] || arRearCameras[0];
+        label.textContent = activeCam.cleanName;
+        btn.setAttribute('aria-label', `Ganti Lensa Kamera (Saat ini: ${activeCam.cleanName})`);
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+    async function switchRearCamera() {
+      if (!arRearCameras.length || arRearCameras.length < 2) return;
+      currentRearCamIdx = (currentRearCamIdx + 1) % arRearCameras.length;
+      const target = arRearCameras[currentRearCamIdx];
+
+      try {
+        const newStream = await navigator.mediaDevices.getUserMedia({
+          video: { deviceId: { exact: target.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+
+        if (activeCameraStream) {
+          activeCameraStream.getTracks().forEach((t) => t.stop());
+        }
+        activeCameraStream = newStream;
+        arCameraFeed.srcObject = newStream;
+        await arCameraFeed.play().catch(() => {});
+
+        updateCameraSwitchBtn();
+        showToast(`Beralih ke lensa: ${target.cleanName}`);
+      } catch (err) {
+        showToast('Gagal mengganti lensa kamera.');
+      }
     }
 
     async function requestOrientationPermissionIfNeeded() {
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         try {
           await DeviceOrientationEvent.requestPermission();
-        } catch (_) {
-          // Fallback optical flow remains active if motion permission is declined.
-        }
+        } catch (_) {}
       }
       window.addEventListener('deviceorientation', onDeviceOrientation, true);
     }
@@ -2162,16 +2272,50 @@
         { video: { facingMode: 'environment' }, audio: false },
         { video: true, audio: false }
       ];
+      let stream = null;
       let lastErr = null;
+
       for (const constraints of attempts) {
         try {
-          return await navigator.mediaDevices.getUserMedia(constraints);
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+          break;
         } catch (err) {
           lastErr = err;
           if (err && err.name === 'NotAllowedError') throw err;
         }
       }
-      throw lastErr || new Error('Camera unavailable');
+
+      if (!stream) {
+        throw lastErr || new Error('Kamera tidak dapat diakses.');
+      }
+
+      // Check discovered devices to filter out Huawei 5x telephoto camera
+      try {
+        const rearList = await discoverRearCameras();
+        if (rearList.length > 0) {
+          arRearCameras = rearList;
+          currentRearCamIdx = 0;
+          const bestRear = rearList[0];
+
+          const track = stream.getVideoTracks()[0];
+          const settings = track && track.getSettings ? track.getSettings() : null;
+          const currentDeviceId = settings && settings.deviceId ? settings.deviceId : null;
+
+          // If Huawei or Android Hal defaulted to telephoto or secondary lens, switch immediately to primary wide camera
+          if (bestRear.deviceId && currentDeviceId && bestRear.deviceId !== currentDeviceId) {
+            try {
+              const betterStream = await navigator.mediaDevices.getUserMedia({
+                video: { deviceId: { exact: bestRear.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                audio: false
+              });
+              track.stop();
+              stream = betterStream;
+            } catch (_) {}
+          }
+        }
+      } catch (_) {}
+
+      return stream;
     }
 
     async function startScanLockCameraAR() {
@@ -2235,6 +2379,7 @@
       liveCameraBar.classList.remove('active');
       liveTuneBar.classList.remove('active');
       arFloorEllipse.classList.remove('active');
+      arFloorEllipse.classList.remove('is-moving');
       arStageWrap.classList.remove('is-hidden-for-scan');
       arStageWrap.style.opacity = '1';
       arStageWrap.style.transform = 'none';
@@ -2264,28 +2409,70 @@
       window.location.href = intentUrl;
     }
 
+    // Touch & pointer interaction for surface placement and dragging
+    stageMain.addEventListener('pointerdown', (e) => {
+      // Don't intercept button clicks inside bars
+      if (e.target.closest('button, select, a, .util-chip, .modal-box')) return;
+
+      if (arState.phase === 'SCANNING') {
+        const rect = stageMain.getBoundingClientRect();
+        const tapX = clamp(e.clientX - (rect.left + rect.width / 2), -rect.width * 0.38, rect.width * 0.38);
+        const tapY = clamp(e.clientY - (rect.top + rect.height * 0.65), -rect.height * 0.3, rect.height * 0.2);
+        lockARAnchor(tapX, tapY);
+        return;
+      }
+
+      if (arState.phase === 'LOCKED' && !arState.isLockedPosition) {
+        isDraggingAR = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        origAnchorX = arState.anchorX;
+        origAnchorY = arState.anchorY;
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDraggingAR || arState.phase !== 'LOCKED' || arState.isLockedPosition) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      const rect = stageMain.getBoundingClientRect();
+      const maxW = rect.width * 0.42;
+      const maxH = rect.height * 0.35;
+      arState.anchorX = clamp(origAnchorX + dx, -maxW, maxW);
+      arState.anchorY = clamp(origAnchorY + dy, -maxH, maxH);
+      updateARTransform();
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDraggingAR = false;
+    });
+    window.addEventListener('pointercancel', () => {
+      isDraggingAR = false;
+    });
+
     document.getElementById('btnLaunchAR').addEventListener('click', startScanLockCameraAR);
     document.getElementById('btnStartLiveCamera').addEventListener('click', startScanLockCameraAR);
     document.getElementById('btnRetryLiveAR').addEventListener('click', startScanLockCameraAR);
     document.getElementById('btnCancelScan').addEventListener('click', () => stopLiveCameraAR(false));
     document.getElementById('btnExitLiveAR').addEventListener('click', () => stopLiveCameraAR(true));
     document.getElementById('btnRescanAnchor').addEventListener('click', beginScanningPhase);
-    document.getElementById('btnLockAnchorNow').addEventListener('click', lockARAnchor);
+    document.getElementById('btnLockAnchorNow').addEventListener('click', () => lockARAnchor(0, 30));
+    document.getElementById('btnSwitchCamera').addEventListener('click', switchRearCamera);
+    document.getElementById('btnArLockToggle').addEventListener('click', toggleARPositionLock);
 
     document.getElementById('btnArScaleDown').addEventListener('click', () => {
-      arState.userScale = clamp(arState.userScale - 0.14, 0.45, 1.8);
+      arState.userScale = clamp(arState.userScale - 0.12, 0.45, 2.0);
+      updateARTransform();
     });
     document.getElementById('btnArScaleUp').addEventListener('click', () => {
-      arState.userScale = clamp(arState.userScale + 0.14, 0.45, 1.8);
+      arState.userScale = clamp(arState.userScale + 0.12, 0.45, 2.0);
+      updateARTransform();
     });
     document.getElementById('btnArCenter').addEventListener('click', () => {
-      arState.anchorAlpha = arState.alpha;
-      arState.anchorBeta = arState.beta;
-      arState.flowX = 0;
-      arState.flowY = 0;
-      arState.smoothX = 0;
-      arState.smoothY = 0;
-      showToast('Posisi dino dipusatkan ke arah kamera saat ini.');
+      arState.anchorX = 0;
+      arState.anchorY = 30;
+      updateARTransform();
+      showToast('Posisi dino dipusatkan.');
     });
 
     document.getElementById('btnStartWebXR').addEventListener('click', async () => {
