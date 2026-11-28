@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jurassia-ar-v10';
+const CACHE_NAME = 'jurassia-ar-v11';
 
 const SHELL_ASSETS = [
   './',

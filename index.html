@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JURASSIA AR - Petualangan Dinosaurus 3D</title>
-  <meta name="theme-color" content="#0369a1" />
+  <title>JURASSIA AR - Ensiklopedia 3D &amp; AR Dinosaurus</title>
+  <meta name="theme-color" content="#0f766e" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -14,20 +14,17 @@
 
   <style>
     :root {
-      --bg-canvas: #e0f2fe;
-      --bg-canvas-top: #f0f9ff;
+      --bg-stage: #f1f5f9;
+      --bg-stage-bottom: #e2e8f0;
       --surface: #ffffff;
       --surface-muted: #f8fafc;
-      --surface-tint: #f0fdf4;
-      --border-subtle: #bae6fd;
-      --border-neutral: #cbd5e1;
-      --primary: #0369a1;
-      --primary-hover: #075985;
-      --ar-green: #15803d;
-      --ar-green-hover: #166534;
-      --accent-amber: #b45309;
-      --accent-amber-bg: #fef3c7;
-      --accent-amber-text: #78350f;
+      --surface-tint: #f0fdfa;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --brand: #0f766e;
+      --brand-hover: #115e59;
+      --ar-cta: #15803d;
+      --ar-cta-hover: #166534;
       --error-bg: #fee2e2;
       --error-text: #991b1b;
       --error-solid: #b91c1c;
@@ -54,7 +51,7 @@
       height: 100%;
       font-family: var(--font-sans);
       color: var(--text-main);
-      background: linear-gradient(180deg, var(--bg-canvas-top) 0%, var(--bg-canvas) 100%);
+      background: linear-gradient(180deg, var(--bg-stage) 0%, var(--bg-stage-bottom) 100%);
       overflow: hidden;
     }
 
@@ -71,13 +68,20 @@
     button:disabled,
     select:disabled {
       cursor: not-allowed;
-      opacity: 0.6;
+      opacity: 0.55;
     }
 
     :focus-visible {
       outline: 3px solid var(--text-main);
       outline-offset: 2px;
       box-shadow: 0 0 0 5px #ffffff;
+    }
+
+    .icon-svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: block;
     }
 
     .app-shell {
@@ -87,21 +91,25 @@
       width: 100%;
       height: 100vh;
       height: 100dvh;
-      z-index: 2;
     }
 
-    /* Top Header */
+    /* Header */
     .top-header {
       position: relative;
       z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .top-header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      background: var(--surface);
-      border-bottom: 1.5px solid var(--border-subtle);
-      flex-shrink: 0;
+      gap: 10px;
     }
 
     .brand-group {
@@ -112,11 +120,11 @@
     }
 
     .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: var(--radius-md);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
       object-fit: cover;
-      border: 1.5px solid var(--border-subtle);
+      border: 1px solid var(--border);
       flex-shrink: 0;
     }
 
@@ -127,8 +135,9 @@
     .brand-text h1 {
       font-size: 1rem;
       font-weight: 800;
+      letter-spacing: 0.02em;
       line-height: 1.2;
-      color: var(--primary-hover);
+      color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -146,7 +155,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -155,11 +164,11 @@
       min-width: 44px;
       padding: 8px 12px;
       border-radius: var(--radius-md);
-      border: 1.5px solid var(--border-neutral);
+      border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-main);
       font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -168,28 +177,14 @@
     }
 
     .btn-header:hover {
-      background: var(--bg-canvas-top);
-      border-color: var(--primary);
-    }
-
-    .btn-header:active {
-      background: var(--bg-canvas);
+      background: var(--surface-muted);
+      border-color: var(--border-strong);
     }
 
     .btn-header.is-active {
-      background: var(--primary);
-      border-color: var(--primary);
+      background: var(--brand);
+      border-color: var(--brand);
       color: #ffffff;
-    }
-
-    .btn-header.btn-jury {
-      background: var(--accent-amber-bg);
-      border-color: var(--accent-amber);
-      color: var(--accent-amber-text);
-    }
-
-    .btn-header.btn-jury:hover {
-      background: #fde68a;
     }
 
     /* Main 3D & Camera Stage */
@@ -201,8 +196,9 @@
       overflow: hidden;
     }
 
+    /* Video lives directly inside stage-main for reliable compositing across HarmonyOS & Android */
     .ar-camera-feed {
-      position: fixed;
+      position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
@@ -216,7 +212,43 @@
       display: block;
     }
 
+    .ar-stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      transform-origin: center center;
+      will-change: transform;
+      transition: opacity 0.2s ease;
+    }
+
+    .ar-stage-wrap.is-hidden-for-scan {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ar-floor-ellipse {
+      position: absolute;
+      left: 50%;
+      bottom: 18%;
+      width: 180px;
+      height: 52px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.72);
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0) 70%);
+      pointer-events: none;
+      display: none;
+      z-index: 1;
+    }
+
+    .ar-floor-ellipse.active {
+      display: block;
+    }
+
     model-viewer {
+      position: relative;
+      z-index: 2;
       width: 100%;
       height: 100%;
       --poster-color: transparent;
@@ -224,21 +256,172 @@
       display: block;
     }
 
-    .live-camera-bar {
+    /* Centered top utility bar inside stage */
+    .stage-utils {
       position: absolute;
-      top: 10px;
-      left: 12px;
-      right: 12px;
-      z-index: 18;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      max-width: calc(100% - 20px);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+    }
+
+    .stage-utils[hidden] {
       display: none;
+    }
+
+    .util-chip {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .util-chip:hover {
+      background: var(--bg-stage);
+    }
+
+    .util-chip[aria-pressed="true"] {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .util-select {
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      max-width: 138px;
+    }
+
+    /* Sony Xperia-style Pre-Spawn Surface Scan Overlay */
+    .ar-scan-hud {
+      position: absolute;
+      inset: 0;
+      z-index: 22;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.25);
+      pointer-events: auto;
+    }
+
+    .ar-scan-hud.active {
+      display: flex;
+    }
+
+    .ar-scan-top {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .ar-scan-reticle {
+      width: 168px;
+      height: 168px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .ar-scan-reticle svg {
+      width: 100%;
+      height: 100%;
+      color: #ffffff;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+    }
+
+    .ar-scan-bottom {
+      width: 100%;
+      max-width: 420px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      text-align: center;
+    }
+
+    .ar-scan-bottom p {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .scan-progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .scan-progress-fill {
+      height: 100%;
+      width: 2%;
+      min-width: 4px;
+      background: #22c55e;
+      transition: width 0.12s linear;
+    }
+
+    .scan-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Live Locked AR Bar */
+    .live-camera-bar {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 560px;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       padding: 8px 12px;
       border-radius: var(--radius-md);
       background: rgba(15, 23, 42, 0.9);
       color: #ffffff;
-      border: 1.5px solid #38bdf8;
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
     .live-camera-bar.active {
@@ -246,46 +429,91 @@
     }
 
     .live-camera-info {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       line-height: 1.3;
     }
 
     .live-camera-info strong {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+    }
+
+    .live-bar-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-live-sm {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .btn-live-sm:hover {
+      background: rgba(255, 255, 255, 0.22);
     }
 
     .btn-exit-camera {
       min-height: 44px;
       min-width: 44px;
-      padding: 8px 14px;
-      border-radius: var(--radius-md);
-      border: 1.5px solid #ffffff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #ffffff;
       background: var(--error-solid);
       color: #ffffff;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      flex-shrink: 0;
     }
 
     .btn-exit-camera:hover {
       background: #991b1b;
     }
 
-    /* Primary AR Call-To-Action anchored cleanly above bottom dock */
-    .ar-cta-wrap {
+    /* Live AR scale/re-center bar */
+    .live-tune-bar {
       position: absolute;
-      bottom: 12px;
+      bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 15;
-      display: flex;
-      flex-direction: column;
+      z-index: 20;
+      display: none;
       align-items: center;
-      gap: 6px;
-      width: calc(100% - 24px);
-      max-width: 380px;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .live-tune-bar.active {
+      display: flex;
+    }
+
+    /* Centered Primary AR CTA in preview mode */
+    .ar-cta-wrap {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      display: flex;
+      justify-content: center;
+      width: calc(100% - 32px);
+      max-width: 300px;
       pointer-events: none;
+    }
+
+    .ar-cta-wrap[hidden] {
+      display: none;
     }
 
     .ar-launch-button {
@@ -295,27 +523,27 @@
       padding: 12px 22px;
       border-radius: var(--radius-pill);
       border: 2px solid #ffffff;
-      background: var(--ar-green);
+      background: var(--ar-cta);
       color: #ffffff;
-      font-size: 1rem;
-      font-weight: 800;
+      font-size: 0.96rem;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
       transition: background-color 0.15s ease, transform 0.15s ease;
     }
 
     .ar-launch-button:hover {
-      background: var(--ar-green-hover);
+      background: var(--ar-cta-hover);
     }
 
     .ar-launch-button:active {
       transform: scale(0.98);
     }
 
-    /* Loading & Error States (R-27) */
+    /* Loading & Error States */
     .state-overlay {
       position: absolute;
       inset: 0;
@@ -325,7 +553,7 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: var(--bg-canvas-top);
+      background: var(--bg-stage);
       text-align: center;
     }
 
@@ -334,54 +562,52 @@
     }
 
     .loading-mascot-img {
-      width: 120px;
-      height: 140px;
+      width: 110px;
+      height: 129px;
       object-fit: contain;
       margin-bottom: 12px;
     }
 
     .state-card {
       width: 100%;
-      max-width: 340px;
+      max-width: 330px;
       background: var(--surface);
-      border: 1.5px solid var(--border-subtle);
+      border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 18px 20px;
     }
 
     .state-title {
       font-size: 1rem;
-      font-weight: 800;
-      color: var(--primary-hover);
+      font-weight: 700;
+      color: var(--text-main);
       margin-bottom: 10px;
     }
 
     .progress-track {
       width: 100%;
-      height: 12px;
-      background: var(--bg-canvas);
-      border-radius: var(--radius-md);
+      height: 10px;
+      background: var(--bg-stage-bottom);
+      border-radius: var(--radius-pill);
       overflow: hidden;
-      border: 1px solid var(--border-subtle);
     }
 
     .progress-fill {
       height: 100%;
-      width: 10%;
-      background: var(--primary);
+      width: 12%;
+      background: var(--brand);
       transition: width 0.2s ease;
     }
 
     .state-subtext {
       margin-top: 8px;
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--text-sub);
     }
 
     .error-card {
       border-color: var(--error-solid);
-      background: var(--surface);
     }
 
     .error-card .state-title {
@@ -395,39 +621,54 @@
       padding: 10px 16px;
       border-radius: var(--radius-md);
       border: none;
-      background: var(--primary);
+      background: var(--brand);
       color: #ffffff;
       font-size: 0.92rem;
       font-weight: 700;
     }
 
     .btn-retry:hover {
-      background: var(--primary-hover);
+      background: var(--brand-hover);
     }
 
-    /* Bottom Controls & Dinosaur Selector Dock */
+    /* Centered Bottom Dock (2 balanced rows) */
     .bottom-dock {
       position: relative;
       z-index: 20;
       background: var(--surface);
-      border-top: 1.5px solid var(--border-subtle);
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
       flex-shrink: 0;
     }
 
-    .action-strip {
+    .bottom-dock-inner {
+      max-width: 1080px;
+      margin: 0 auto;
       display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 2px;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
 
-    .action-strip::-webkit-scrollbar {
+    .centered-scroll-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .centered-scroll-row::-webkit-scrollbar {
       display: none;
+    }
+
+    /* Spacer pseudo-elements center items when they fit, yet allow full scrolling on 360px phones */
+    .centered-scroll-row::before,
+    .centered-scroll-row::after {
+      content: "";
+      flex: 1 0 0;
     }
 
     .btn-action {
@@ -435,169 +676,77 @@
       min-height: 44px;
       padding: 8px 14px;
       border-radius: var(--radius-md);
-      border: 1.5px solid var(--border-subtle);
+      border: 1px solid var(--border);
       background: var(--surface);
-      color: var(--primary-hover);
+      color: var(--text-main);
       font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       white-space: nowrap;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-action:hover {
-      background: var(--bg-canvas-top);
-      border-color: var(--primary);
+      background: var(--surface-muted);
+      border-color: var(--border-strong);
     }
 
-    .btn-action.btn-roar {
-      background: var(--accent-amber);
-      border-color: var(--accent-amber);
-      color: #ffffff;
+    .btn-action.btn-primary-soft {
+      background: var(--surface-tint);
+      border-color: var(--brand);
+      color: var(--brand-hover);
     }
 
-    .btn-action.btn-roar:hover {
-      background: #92400e;
+    .btn-action.btn-primary-soft:hover {
+      background: #ccfbf1;
     }
 
-    .btn-action.btn-speech {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-action.btn-speech:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-action.btn-quiz {
-      background: var(--accent-amber-bg);
-      border-color: var(--accent-amber);
-      color: var(--accent-amber-text);
-    }
-
-    .btn-action.btn-quiz:hover {
-      background: #fde68a;
-    }
-
-    .narrator-chip {
-      font-size: 0.78rem;
-      background: rgba(255, 255, 255, 0.22);
+    .narrator-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
-      font-weight: 700;
-    }
-
-    .viewer-controls-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .viewer-chips {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .control-chip {
-      min-height: 44px;
-      padding: 8px 12px;
-      border-radius: var(--radius-md);
-      border: 1.5px solid var(--border-neutral);
-      background: var(--surface-muted);
-      color: var(--text-main);
-      font-size: 0.82rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .control-chip:hover {
-      background: var(--bg-canvas-top);
-      border-color: var(--primary);
-    }
-
-    .control-chip[aria-pressed="true"] {
-      background: var(--ar-green);
-      border-color: var(--ar-green);
+      background: var(--brand);
       color: #ffffff;
-    }
-
-    .anim-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .anim-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-sub);
-    }
-
-    select.anim-dropdown {
-      min-height: 44px;
-      padding: 8px 12px;
-      border-radius: var(--radius-md);
-      border: 1.5px solid var(--border-neutral);
-      background: var(--surface);
-      color: var(--text-main);
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
-    .selector-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 2px 0;
-    }
-
-    .selector-bar::-webkit-scrollbar {
-      display: none;
     }
 
     .dino-card {
       flex: 0 0 auto;
       min-height: 44px;
-      padding: 8px 14px;
+      padding: 8px 16px;
       border-radius: var(--radius-md);
-      border: 1.5px solid var(--border-neutral);
+      border: 1px solid var(--border);
       background: var(--surface-muted);
       color: var(--text-main);
       font-size: 0.88rem;
-      font-weight: 700;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
       white-space: nowrap;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .dino-card:hover {
-      background: var(--bg-canvas-top);
-      border-color: var(--primary);
+      background: var(--bg-stage);
+      border-color: var(--border-strong);
     }
 
     .dino-card.active {
-      background: var(--primary);
-      border-color: var(--primary);
+      background: var(--brand);
+      border-color: var(--brand);
       color: #ffffff;
+      font-weight: 700;
     }
 
-    /* Modals (Only backdrop element using blur, within R-10 dose cap) */
+    /* Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.6);
       backdrop-filter: blur(4px);
       z-index: 100;
       display: none;
@@ -612,14 +761,14 @@
 
     .modal-box {
       background: var(--surface);
-      border: 2px solid var(--border-subtle);
+      border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       max-width: 500px;
       width: 100%;
       max-height: 88vh;
       overflow-y: auto;
       padding: 22px;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
       position: relative;
     }
 
@@ -630,18 +779,20 @@
       width: 44px;
       height: 44px;
       border-radius: var(--radius-md);
-      border: 1.5px solid var(--error-solid);
-      background: var(--error-bg);
-      color: var(--error-text);
-      font-size: 1.35rem;
-      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-main);
+      font-size: 1.3rem;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .modal-close-btn:hover {
-      background: #fecaca;
+      background: var(--error-bg);
+      border-color: var(--error-solid);
+      color: var(--error-text);
     }
 
     .modal-head {
@@ -650,21 +801,21 @@
     }
 
     .modal-head h2 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
-      color: var(--primary-hover);
+      color: var(--text-main);
       margin-bottom: 4px;
     }
 
     .modal-head p {
       font-size: 0.88rem;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--text-sub);
     }
 
     .info-block {
       background: var(--surface-muted);
-      border: 1.5px solid var(--border-neutral);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 14px;
       margin-bottom: 12px;
@@ -675,9 +826,9 @@
     }
 
     .info-block h3 {
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: var(--primary-hover);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--brand-hover);
       margin-bottom: 6px;
     }
 
@@ -698,7 +849,7 @@
 
     .fact-cell {
       background: var(--surface-muted);
-      border: 1.5px solid var(--border-subtle);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 10px 12px;
     }
@@ -706,19 +857,19 @@
     .fact-label {
       font-size: 0.75rem;
       font-weight: 700;
-      color: var(--primary-hover);
+      color: var(--brand-hover);
       margin-bottom: 2px;
     }
 
     .fact-value {
       font-size: 0.9rem;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-main);
     }
 
     .fact-desc {
-      background: var(--bg-canvas-top);
-      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-tint);
+      border: 1px solid var(--brand);
       border-radius: var(--radius-md);
       padding: 12px 14px;
       font-size: 0.92rem;
@@ -729,6 +880,7 @@
 
     .modal-actions-row {
       display: flex;
+      justify-content: center;
       gap: 8px;
       flex-wrap: wrap;
     }
@@ -739,7 +891,7 @@
       padding: 10px 16px;
       border-radius: var(--radius-md);
       border: none;
-      background: var(--ar-green);
+      background: var(--ar-cta);
       color: #ffffff;
       font-size: 0.92rem;
       font-weight: 700;
@@ -750,7 +902,7 @@
     }
 
     .btn-modal-primary:hover {
-      background: var(--ar-green-hover);
+      background: var(--ar-cta-hover);
     }
 
     .btn-modal-secondary {
@@ -758,9 +910,9 @@
       flex: 1 1 180px;
       padding: 10px 16px;
       border-radius: var(--radius-md);
-      border: 1.5px solid var(--primary);
+      border: 1px solid var(--brand);
       background: var(--surface);
-      color: var(--primary-hover);
+      color: var(--brand-hover);
       font-size: 0.92rem;
       font-weight: 700;
       display: inline-flex;
@@ -770,12 +922,12 @@
     }
 
     .btn-modal-secondary:hover {
-      background: var(--bg-canvas-top);
+      background: var(--surface-tint);
     }
 
     .quiz-question {
-      font-size: 1.05rem;
-      font-weight: 800;
+      font-size: 1.02rem;
+      font-weight: 700;
       color: var(--text-main);
       margin-bottom: 14px;
       text-align: center;
@@ -791,27 +943,27 @@
     .quiz-btn {
       min-height: 46px;
       background: var(--surface-muted);
-      border: 1.5px solid var(--border-neutral);
+      border: 1px solid var(--border);
       color: var(--text-main);
       padding: 10px 14px;
       border-radius: var(--radius-md);
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: 0.94rem;
+      font-weight: 600;
       text-align: left;
       display: flex;
       align-items: center;
-      gap: 8px;
     }
 
     .quiz-btn:hover {
-      background: var(--bg-canvas-top);
-      border-color: var(--primary);
+      background: var(--bg-stage);
+      border-color: var(--brand);
     }
 
     .quiz-btn.correct {
       background: var(--surface-tint);
-      border-color: var(--ar-green);
-      color: var(--ar-green);
+      border-color: var(--ar-cta);
+      color: var(--ar-cta);
+      font-weight: 700;
     }
 
     .quiz-btn.wrong {
@@ -821,8 +973,8 @@
     }
 
     .quiz-feedback {
-      min-height: 26px;
-      font-size: 0.95rem;
+      min-height: 24px;
+      font-size: 0.92rem;
       font-weight: 700;
       text-align: center;
     }
@@ -840,7 +992,7 @@
       min-height: 196px;
       padding: 10px;
       border-radius: var(--radius-md);
-      border: 1.5px solid var(--border-subtle);
+      border: 1px solid var(--border);
       background: var(--surface);
       display: flex;
       align-items: center;
@@ -849,7 +1001,7 @@
 
     .qr-url {
       font-size: 0.78rem;
-      color: var(--primary-hover);
+      color: var(--brand-hover);
       word-break: break-all;
       font-weight: 600;
     }
@@ -861,11 +1013,11 @@
       transform: translateX(-50%) translateY(-10px);
       background: var(--text-main);
       color: #ffffff;
-      font-weight: 700;
+      font-weight: 600;
       font-size: 0.85rem;
       padding: 10px 18px;
       border-radius: var(--radius-md);
-      border: 1.5px solid #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
       opacity: 0;
       pointer-events: none;
@@ -880,10 +1032,9 @@
       opacity: 1;
     }
 
-    /* Responsive adjustments across narrow phones and tablets */
     @media (max-width: 540px) {
-      .top-header {
-        padding: 6px 8px;
+      .top-header-inner {
+        padding: 6px 10px;
       }
 
       .brand-text p {
@@ -899,8 +1050,22 @@
         display: none;
       }
 
+      .util-chip .label-hide-xs {
+        display: none;
+      }
+
       .facts-grid {
         grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .btn-header {
+        padding: 6px;
+      }
+
+      .btn-header .label-hide-sm {
+        display: none;
       }
     }
 
@@ -915,58 +1080,160 @@
   </style>
 </head>
 <body>
-  <!-- Rear camera stream stays hidden until Safe Live Camera AR fallback is activated -->
-  <video id="arCameraFeed" class="ar-camera-feed" autoplay playsinline muted aria-hidden="true"></video>
-
   <div class="app-shell">
     <header class="top-header">
-      <div class="brand-group">
-        <img class="brand-mark" src="./dino-loading.png" width="38" height="38" alt="Maskot Jurassia AR" />
-        <div class="brand-text">
-          <h1>JURASSIA AR</h1>
-          <p>Petualangan Dinosaurus 3D</p>
+      <div class="top-header-inner">
+        <div class="brand-group">
+          <img class="brand-mark" src="./dino-loading.png" width="36" height="36" alt="Maskot Jurassia AR" />
+          <div class="brand-text">
+            <h1>JURASSIA AR</h1>
+            <p>Ensiklopedia 3D &amp; AR Dinosaurus</p>
+          </div>
         </div>
-      </div>
 
-      <div class="header-actions">
-        <button type="button" class="btn-header" id="btnToggleBgm" aria-pressed="false" title="Putar atau matikan musik latar">
-          <span aria-hidden="true" id="bgmIcon">🎵</span>
-          <span id="bgmText">Musik</span>
-        </button>
-        <button type="button" class="btn-header btn-jury" id="btnJury" title="Informasi riset I2ASPO 2026">
-          <span aria-hidden="true">🏆</span>
-          <span>Juri</span>
-        </button>
-        <button type="button" class="btn-header" id="btnQR" aria-label="Tampilkan QR Code" title="Tampilkan QR Code">
-          <span aria-hidden="true">📱</span>
-          <span class="label-hide-xs">QR</span>
-        </button>
+        <div class="header-actions">
+          <button type="button" class="btn-header" id="btnToggleBgm" aria-pressed="false" aria-label="Putar atau matikan musik latar">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+            <span class="label-hide-sm" id="bgmText">Musik</span>
+          </button>
+          <button type="button" class="btn-header" id="btnJury" aria-label="Tentang riset I2ASPO 2026">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span class="label-hide-sm">Tentang</span>
+          </button>
+          <button type="button" class="btn-header" id="btnQR" aria-label="Tampilkan QR Code">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+              <path d="M14 14h3v3h-3z"></path>
+              <path d="M17 17h4v4h-4z"></path>
+            </svg>
+            <span class="label-hide-xs">QR</span>
+          </button>
+        </div>
       </div>
     </header>
 
-    <main class="stage-main">
-      <!-- Live Camera AR Bar -->
-      <div class="live-camera-bar" id="liveCameraBar" role="region" aria-label="Kontrol Kamera Live AR">
-        <div class="live-camera-info">
-          <strong>Mode Kamera Live AR Aktif</strong>
-          <span>Geser untuk putar dino, cubit 2 jari untuk ubah ukuran.</span>
-        </div>
-        <button type="button" class="btn-exit-camera" id="btnExitLiveAR">Keluar AR</button>
+    <main class="stage-main" id="stageMain">
+      <video id="arCameraFeed" class="ar-camera-feed" autoplay playsinline muted aria-hidden="true"></video>
+
+      <!-- Centered 3D Preview Utilities -->
+      <div class="stage-utils" id="stageUtils" role="toolbar" aria-label="Kontrol tampilan 3D">
+        <button type="button" class="util-chip" id="btnAutoRotate" aria-pressed="true" aria-label="Putar otomatis model 3D">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+          <span class="label-hide-xs">Putar</span>
+        </button>
+        <button type="button" class="util-chip" id="btnResetView" aria-label="Reset posisi kamera 3D">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M3 12h3m12 0h3M12 3v3m0 12v3"></path>
+          </svg>
+          <span class="label-hide-xs">Reset</span>
+        </button>
+        <label for="animSelector" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Pilih gerakan animasi</label>
+        <select id="animSelector" class="util-select" aria-label="Pilih gerakan animasi">
+          <option value="">Diam</option>
+        </select>
       </div>
 
-      <!-- Loading State (R-27) -->
+      <!-- Sony Xperia-style Pre-Spawn Surface Scan HUD -->
+      <div class="ar-scan-hud" id="arScanHud" role="region" aria-label="Pemindaian permukaan kamera AR">
+        <div class="ar-scan-top">
+          <strong id="scanStatusTitle" style="font-size: 0.88rem;">Memindai Area Permukaan</strong>
+          <button type="button" class="btn-exit-camera" id="btnCancelScan">Batal</button>
+        </div>
+
+        <div class="ar-scan-reticle" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3">
+            <path d="M10 30 V10 H30" />
+            <path d="M70 10 H90 V30" />
+            <path d="M90 70 V90 H70" />
+            <path d="M30 90 H10 V70" />
+            <circle cx="50" cy="50" r="6" stroke-width="2.5" />
+            <line x1="50" y1="36" x2="50" y2="64" stroke-width="2" />
+            <line x1="36" y1="50" x2="64" y2="50" stroke-width="2" />
+          </svg>
+        </div>
+
+        <div class="ar-scan-bottom">
+          <p id="scanHintText">Arahkan kamera ke meja atau lantai, lalu gerakkan HP perlahan ke kiri dan kanan hingga area terkunci.</p>
+          <div class="scan-progress-track">
+            <div class="scan-progress-fill" id="scanProgressFill"></div>
+          </div>
+          <div class="scan-actions">
+            <button type="button" class="btn-live-sm" id="btnLockAnchorNow">Kunci Posisi Sekarang (<span id="scanPctLabel">0%</span>)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Locked AR Header & Scale Bar -->
+      <div class="live-camera-bar" id="liveCameraBar" role="region" aria-label="Kontrol Kamera AR Terkunci">
+        <div class="live-camera-info">
+          <strong id="liveAnchorStatus">Posisi AR Terkunci</strong>
+          <span>Arahkan HP ke area yang dipindai untuk melihat dino.</span>
+        </div>
+        <div class="live-bar-btns">
+          <button type="button" class="btn-live-sm" id="btnRescanAnchor">Pindai Ulang</button>
+          <button type="button" class="btn-exit-camera" id="btnExitLiveAR">Keluar</button>
+        </div>
+      </div>
+
+      <div class="live-tune-bar" id="liveTuneBar" role="group" aria-label="Pengaturan ukuran AR">
+        <button type="button" class="btn-live-sm" id="btnArScaleDown" aria-label="Perkecil ukuran dino">Perkecil</button>
+        <button type="button" class="btn-live-sm" id="btnArCenter" aria-label="Pusatkan ulang posisi dino">Pusatkan</button>
+        <button type="button" class="btn-live-sm" id="btnArScaleUp" aria-label="Perbesar ukuran dino">Perbesar</button>
+      </div>
+
+      <!-- 3D Model Container (moved/stabilized in world coordinates when AR anchor is locked) -->
+      <div class="ar-stage-wrap" id="arStageWrap">
+        <div class="ar-floor-ellipse" id="arFloorEllipse" aria-hidden="true"></div>
+        <model-viewer
+          id="viewer"
+          alt="Model 3D Dinosaurus Jurassia"
+          auto-rotate
+          rotation-per-second="18deg"
+          camera-controls
+          interaction-prompt="none"
+          touch-action="pan-y"
+          shadow-intensity="0.7"
+          shadow-softness="0.8"
+          exposure="1.05"
+          environment-image="neutral"
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          ar-placement="floor"
+          ar-scale="auto"
+          camera-orbit="0deg 75deg 105%"
+          min-camera-orbit="auto auto 45%"
+          max-camera-orbit="auto auto 220%">
+          <div slot="ar-button" hidden></div>
+        </model-viewer>
+      </div>
+
+      <!-- Loading State -->
       <div class="state-overlay" id="loadingOverlay" role="status" aria-live="polite">
-        <img class="loading-mascot-img" src="./dino-loading.png" width="120" height="140" fetchpriority="high" alt="Maskot Dinosaurus Jurassia" />
+        <img class="loading-mascot-img" src="./dino-loading.png" width="110" height="129" fetchpriority="high" alt="Maskot Jurassia AR" />
         <div class="state-card">
           <div class="state-title" id="loadingBubble">Menyiapkan T-Rex...</div>
           <div class="progress-track">
             <div class="progress-fill" id="progressBarFill"></div>
           </div>
-          <div class="state-subtext" id="loadingSubtext">Mengunduh model 3D... 10%</div>
+          <div class="state-subtext" id="loadingSubtext">Mengunduh model 3D... 12%</div>
         </div>
       </div>
 
-      <!-- Error State (R-27) -->
+      <!-- Error State -->
       <div class="state-overlay" id="errorOverlay" role="alert" hidden>
         <div class="state-card error-card">
           <div class="state-title" id="errorTitle">Model 3D gagal dimuat</div>
@@ -975,120 +1242,106 @@
         </div>
       </div>
 
-      <!-- 3D Viewer: WebXR prioritized over external Scene Viewer to prevent HarmonyOS/mid-range force close -->
-      <model-viewer
-        id="viewer"
-        alt="Model 3D Dinosaurus Jurassia"
-        auto-rotate
-        rotation-per-second="18deg"
-        camera-controls
-        interaction-prompt="none"
-        touch-action="pan-y"
-        shadow-intensity="0.7"
-        shadow-softness="0.8"
-        exposure="1.05"
-        environment-image="neutral"
-        ar
-        ar-modes="webxr scene-viewer quick-look"
-        ar-placement="floor"
-        ar-scale="auto"
-        camera-orbit="0deg 75deg 105%"
-        min-camera-orbit="auto auto 45%"
-        max-camera-orbit="auto auto 220%">
-        <div slot="ar-button" hidden></div>
-      </model-viewer>
-
-      <div class="ar-cta-wrap">
+      <!-- Centered Primary AR CTA -->
+      <div class="ar-cta-wrap" id="arCtaWrap">
         <button type="button" class="ar-launch-button" id="btnLaunchAR">
-          <span aria-hidden="true">📷</span>
-          <span>Lihat Dino di Ruangan (AR)</span>
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>Buka Kamera AR</span>
         </button>
       </div>
     </main>
 
-    <nav class="bottom-dock" aria-label="Kontrol dan Pilihan Dinosaurus">
-      <div class="action-strip">
-        <button type="button" class="btn-action btn-roar" id="btnRoar">
-          <span aria-hidden="true">🔊</span>
-          <span>ROWR!</span>
-        </button>
-        <button type="button" class="btn-action btn-speech" id="btnSpeech">
-          <span aria-hidden="true">🗣️</span>
-          <span>Fakta Unik</span>
-          <span class="narrator-chip" id="narratorBadge">Piko</span>
-        </button>
-        <button type="button" class="btn-action" id="btnScanBase">
-          <span aria-hidden="true">📷</span>
-          <span>Mode AR</span>
-        </button>
-        <button type="button" class="btn-action btn-quiz" id="btnQuiz">
-          <span aria-hidden="true">❓</span>
-          <span>Kuis</span>
-        </button>
-        <button type="button" class="btn-action" id="btnFacts">
-          <span aria-hidden="true">📖</span>
-          <span>Biodata</span>
-        </button>
-      </div>
-
-      <div class="viewer-controls-row">
-        <div class="viewer-chips">
-          <button type="button" class="control-chip" id="btnAutoRotate" aria-pressed="true">
-            Putar Otomatis
+    <nav class="bottom-dock" aria-label="Aksi dan Pilihan Dinosaurus">
+      <div class="bottom-dock-inner">
+        <div class="centered-scroll-row">
+          <button type="button" class="btn-action" id="btnRoar">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span>Suara</span>
           </button>
-          <button type="button" class="control-chip" id="btnResetView">
-            Reset Kamera
+          <button type="button" class="btn-action btn-primary-soft" id="btnSpeech">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+            </svg>
+            <span>Fakta Suara</span>
+            <span class="narrator-tag" id="narratorBadge">Piko</span>
+          </button>
+          <button type="button" class="btn-action" id="btnFacts">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <span>Biodata</span>
+          </button>
+          <button type="button" class="btn-action" id="btnQuiz">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Kuis</span>
+          </button>
+          <button type="button" class="btn-action" id="btnScanBase">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+            <span>Opsi AR</span>
           </button>
         </div>
 
-        <div class="anim-wrap">
-          <label for="animSelector" class="anim-label">Gerakan:</label>
-          <select id="animSelector" class="anim-dropdown">
-            <option value="">Default</option>
-          </select>
-        </div>
+        <div class="centered-scroll-row" id="dinoBar" role="group" aria-label="Pilih Dinosaurus"></div>
       </div>
-
-      <div class="selector-bar" id="dinoBar" role="group" aria-label="Pilih Dinosaurus"></div>
     </nav>
   </div>
 
   <div class="toast-popup" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Modal Pilihan Mode AR (WebXR, Kamera Live Anti-Crash, & Scene Viewer Opsional) -->
+  <!-- Modal Pilihan Mode AR -->
   <div class="modal-overlay" id="scanBaseModal" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
     <div class="modal-box">
-      <button type="button" class="modal-close-btn" data-close="scanBaseModal" aria-label="Tutup dialog Mode AR">&times;</button>
+      <button type="button" class="modal-close-btn" data-close="scanBaseModal" aria-label="Tutup dialog Opsi AR">&times;</button>
       <div class="modal-head">
-        <h2 id="scanModalTitle">Pilih Mode AR untuk <span id="scanModalDinoName">T-Rex</span></h2>
-        <p>Gunakan Kamera Live AR jika perangkat tidak mendukung ARCore atau mengalami force close.</p>
-      </div>
-
-      <div class="info-block" id="arDeviceStatusBlock">
-        <h3>Status Perangkat Anda</h3>
-        <p id="arDeviceStatusText">Memeriksa dukungan WebXR &amp; kamera...</p>
+        <h2 id="scanModalTitle">Opsi Mode AR untuk <span id="scanModalDinoName">T-Rex</span></h2>
+        <p>Pilih metode pelacakan AR yang paling cocok untuk perangkat Anda.</p>
       </div>
 
       <div class="info-block">
-        <h3>Panduan Singkat</h3>
+        <h3>Status Perangkat Anda</h3>
+        <p id="arDeviceStatusText">Memeriksa dukungan sensor &amp; WebXR...</p>
+      </div>
+
+      <div class="info-block">
+        <h3>Perbedaan Mode</h3>
         <ul>
-          <li><strong>Kamera Live AR:</strong> Jalan langsung di browser pada Samsung, Huawei HarmonyOS, dan iPhone tanpa aplikasi tambahan.</li>
-          <li><strong>AR Deteksi Lantai (WebXR / ARCore):</strong> Mengunci posisi dino di lantai pada perangkat Android bersertifikat ARCore lewat koneksi HTTPS.</li>
+          <li><strong>Kamera AR (Pindai &amp; Kunci):</strong> Memindai meja/lantai terlebih dahulu lalu mengunci posisi dino memakai sensor giroskop dan kamera. Berjalan di Samsung, Huawei HarmonyOS, dan iPhone.</li>
+          <li><strong>ARCore WebXR Lantai:</strong> Mode 6DoF bawaan Chrome khusus perangkat Android bersertifikat ARCore lewat tautan HTTPS.</li>
         </ul>
       </div>
 
       <div class="modal-actions-row">
-        <button type="button" class="btn-modal-primary" id="btnStartLiveCamera">
-          Kamera Live AR (Anti-Crash)
-        </button>
-        <button type="button" class="btn-modal-secondary" id="btnStartWebXR">
-          Coba ARCore Lantai
-        </button>
+        <button type="button" class="btn-modal-primary" id="btnStartLiveCamera">Kamera AR (Pindai &amp; Kunci)</button>
+        <button type="button" class="btn-modal-secondary" id="btnStartWebXR">Coba ARCore WebXR</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Error Kamera AR (R-27) -->
+  <!-- Modal Error Kamera AR -->
   <div class="modal-overlay" id="arErrorModal" role="dialog" aria-modal="true" aria-labelledby="arErrorTitle">
     <div class="modal-box">
       <button type="button" class="modal-close-btn" data-close="arErrorModal" aria-label="Tutup dialog kendala kamera">&times;</button>
@@ -1098,7 +1351,7 @@
       </div>
 
       <div class="info-block" style="background: var(--error-bg); border-color: var(--error-solid); color: var(--error-text);">
-        <p id="arErrorDetail">Izin kamera ditolak atau koneksi tidak memakai HTTPS.</p>
+        <p id="arErrorDetail">Izin kamera ditolak atau tautan tidak memakai HTTPS.</p>
       </div>
 
       <div class="modal-actions-row">
@@ -1108,10 +1361,10 @@
     </div>
   </div>
 
-  <!-- Modal Mode Juri (I2ASPO 2026) -->
+  <!-- Modal Tentang / Mode Juri -->
   <div class="modal-overlay" id="juryModal" role="dialog" aria-modal="true" aria-labelledby="juryModalTitle">
     <div class="modal-box">
-      <button type="button" class="modal-close-btn" data-close="juryModal" aria-label="Tutup dialog Mode Juri">&times;</button>
+      <button type="button" class="modal-close-btn" data-close="juryModal" aria-label="Tutup dialog tentang proyek">&times;</button>
       <div class="modal-head">
         <h2 id="juryModalTitle">Jurassia AR - I2ASPO 2026</h2>
         <p>Buku Cerita Bergambar Dinosaurus &amp; Visualisasi 3D WebAR via QR Code</p>
@@ -1128,7 +1381,7 @@
       <div class="info-block">
         <h3>Latar Belakang Masalah</h3>
         <p>
-          Anak usia 7 sampai 10 tahun berada pada fase operasional konkret (Piaget), sehingga memerlukan visualisasi spasial 3D yang interaktif di samping buku teks 2D untuk membantu pemahaman bentuk anatomi purba dan meningkatkan minat baca.
+          Anak usia 7 sampai 10 tahun berada pada fase operasional konkret (Piaget), sehingga membutuhkan visualisasi spasial 3D yang interaktif di samping buku teks 2D untuk membantu pemahaman bentuk anatomi purba.
         </p>
       </div>
 
@@ -1136,14 +1389,14 @@
         <h3>Metodologi Pengembangan (Model 4D)</h3>
         <ul>
           <li><strong>Define:</strong> Analisis kebutuhan literasi sains anak usia 7 sampai 10 tahun.</li>
-          <li><strong>Design:</strong> Perancangan alur buku cerita bergambar, QR code, serta pemilihan 6 dinosaurus representatif.</li>
-          <li><strong>Develop:</strong> Optimasi aset GLB (ukuran file di bawah 1,8 MB per model), narasi suara anak (Piko &amp; Riri), Service Worker offline cache, dan fallback Kamera Live AR lintas perangkat.</li>
-          <li><strong>Disseminate:</strong> Uji keterbacaan, kestabilan perangkat, dan respon siswa.</li>
+          <li><strong>Design:</strong> Perancangan buku cerita bergambar, QR code, serta 6 dinosaurus representatif.</li>
+          <li><strong>Develop:</strong> Optimasi aset GLB (di bawah 1,8 MB per model), narasi suara anak (Piko &amp; Riri), Service Worker offline cache, dan pelacakan Kamera AR Pindai-Kunci lintas perangkat.</li>
+          <li><strong>Disseminate:</strong> Pengujian keterbacaan dan kestabilan perangkat.</li>
         </ul>
       </div>
 
       <div class="modal-actions-row">
-        <button type="button" class="btn-modal-primary" data-close="juryModal">Tutup Mode Juri</button>
+        <button type="button" class="btn-modal-primary" data-close="juryModal">Tutup</button>
       </div>
     </div>
   </div>
@@ -1179,13 +1432,13 @@
       <p class="fact-desc" id="factsDesc"></p>
 
       <div class="modal-actions-row">
-        <button type="button" class="btn-modal-primary" id="btnFactsSpeech">Putar Fakta Unik</button>
-        <button type="button" class="btn-modal-secondary" id="btnFactsRoar">Putar Suara ROWR!</button>
+        <button type="button" class="btn-modal-primary" id="btnFactsSpeech">Putar Fakta Suara</button>
+        <button type="button" class="btn-modal-secondary" id="btnFactsRoar">Putar Suara Dino</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Kuis Interaktif -->
+  <!-- Modal Kuis -->
   <div class="modal-overlay" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
     <div class="modal-box">
       <button type="button" class="modal-close-btn" data-close="quizModal" aria-label="Tutup dialog kuis">&times;</button>
@@ -1214,8 +1467,8 @@
         <p id="qrUrlText" class="qr-url"></p>
       </div>
 
-      <p style="font-size: 0.84rem; color: var(--text-sub); font-weight: 600;">
-        Mode Kamera Live AR berjalan optimal melalui tautan HTTPS (GitHub Pages).
+      <p style="font-size: 0.84rem; color: var(--text-sub); font-weight: 500;">
+        Kamera AR berjalan optimal melalui tautan HTTPS (GitHub Pages).
       </p>
     </div>
   </div>
@@ -1226,13 +1479,12 @@
         id: 'trex',
         name: 'T-Rex',
         scientific: 'Tyrannosaurus rex',
-        icon: '🦖',
         file: './jurassia_optimized_models/trex.glb',
         sound: './sounds/trex.mp3',
         period: 'Kapur Akhir (68-66 jt thn lalu)',
         diet: 'Karnivora (Pemakan Daging)',
         size: '12 Meter (Sebesar Bus)',
-        desc: 'T-Rex adalah raja dinosaurus paling perkasa! Giginya sangat besar setajam pisau dan rahangnya sanggup menghancurkan tulang mangsanya.',
+        desc: 'T-Rex adalah raja dinosaurus paling perkasa. Giginya sangat besar setajam pisau dan rahangnya sanggup menghancurkan tulang mangsanya.',
         narratorName: 'Piko',
         narratorAudio: './sounds/piko-trex.mp3'
       },
@@ -1240,13 +1492,12 @@
         id: 'triceratops',
         name: 'Triceratops',
         scientific: 'Triceratops horridus',
-        icon: '🦏',
         file: './jurassia_optimized_models/triceratops.glb',
         sound: './sounds/triceratops.mp3',
         period: 'Kapur Akhir (68-66 jt thn lalu)',
         diet: 'Herbivora (Pemakan Tumbuhan)',
         size: '9 Meter (12 Ton)',
-        desc: 'Triceratops punya 3 tanduk kokoh di wajahnya dan perisai leher bertulang keras untuk menangkis serangan pemangsa!',
+        desc: 'Triceratops punya 3 tanduk kokoh di wajahnya dan perisai leher bertulang keras untuk menangkis serangan pemangsa.',
         narratorName: 'Riri',
         narratorAudio: './sounds/riri-triceratops.mp3'
       },
@@ -1254,13 +1505,12 @@
         id: 'apatosaurus',
         name: 'Apatosaurus',
         scientific: 'Apatosaurus ajax',
-        icon: '🦕',
         file: './jurassia_optimized_models/apatosaurus.glb',
         sound: './sounds/apatosaurus.mp3',
         period: 'Jura Akhir (150 jt thn lalu)',
         diet: 'Herbivora (Pemakan Daun Tinggi)',
         size: '22 Meter (Setinggi Gedung)',
-        desc: 'Apatosaurus si raksasa leher panjang! Ekornya bisa dicambukkan sangat kencang dan lehernya mampu meraih pucuk pohon tertinggi.',
+        desc: 'Apatosaurus si raksasa leher panjang. Ekornya bisa dicambukkan sangat kencang dan lehernya mampu meraih pucuk pohon tertinggi.',
         narratorName: 'Riri',
         narratorAudio: './sounds/riri-apatosaurus.mp3'
       },
@@ -1268,13 +1518,12 @@
         id: 'mosasaurus',
         name: 'Mosasaurus',
         scientific: 'Mosasaurus hoffmannii',
-        icon: '🌊',
         file: './jurassia_optimized_models/mosasaurus.glb',
         sound: './sounds/mosasaurus.mp3',
         period: 'Kapur Akhir (82-66 jt thn lalu)',
         diet: 'Karnivora Laut',
         size: '15 Meter (14 Ton)',
-        desc: 'Mosasaurus bukan dinosaurus darat, melainkan monster samudra purba dengan ekor dayung raksasa dan gigi tajam ganda!',
+        desc: 'Mosasaurus bukan dinosaurus darat, melainkan reptil samudra purba dengan ekor dayung raksasa dan gigi tajam ganda.',
         narratorName: 'Piko',
         narratorAudio: './sounds/piko-mosasaurus.mp3'
       },
@@ -1282,13 +1531,12 @@
         id: 'thalassomedon',
         name: 'Thalassomedon',
         scientific: 'Thalassomedon hanningtoni',
-        icon: '🐢',
         file: './jurassia_optimized_models/thalassomedon.glb',
         sound: './sounds/thalassomedon.mp3',
         period: 'Kapur Akhir (95 jt thn lalu)',
         diet: 'Piscivora (Pemakan Ikan)',
         size: '12 Meter (Leher 6 Meter)',
-        desc: 'Thalassomedon adalah reptil laut purba yang memiliki 4 sirip dayung besar dan leher panjang mencapai setengah dari panjang tubuhnya!',
+        desc: 'Thalassomedon adalah reptil laut purba dengan 4 sirip dayung besar dan leher panjang mencapai setengah dari panjang tubuhnya.',
         narratorName: 'Riri',
         narratorAudio: './sounds/riri-thalassomedon.mp3'
       },
@@ -1296,13 +1544,12 @@
         id: 'archaeopteryx',
         name: 'Archaeopteryx',
         scientific: 'Archaeopteryx lithographica',
-        icon: '🦅',
         file: './jurassia_optimized_models/archaeopteryx.glb',
         sound: './sounds/archaeopteryx.mp3',
         period: 'Jura Akhir (150 jt thn lalu)',
         diet: 'Karnivora Kecil / Serangga',
         size: '0,5 Meter (Sebesar Gagak)',
-        desc: 'Archaeopteryx adalah dinosaurus unik berbulu sayap yang merupakan nenek moyang burung modern!',
+        desc: 'Archaeopteryx adalah dinosaurus unik berbulu sayap yang merupakan nenek moyang burung modern.',
         narratorName: 'Piko',
         narratorAudio: './sounds/piko-archaeopteryx.mp3'
       }
@@ -1347,7 +1594,19 @@
       }
     ];
 
+    const stageMain = document.getElementById('stageMain');
     const viewer = document.getElementById('viewer');
+    const arStageWrap = document.getElementById('arStageWrap');
+    const arFloorEllipse = document.getElementById('arFloorEllipse');
+    const arCameraFeed = document.getElementById('arCameraFeed');
+    const stageUtils = document.getElementById('stageUtils');
+    const arCtaWrap = document.getElementById('arCtaWrap');
+    const arScanHud = document.getElementById('arScanHud');
+    const scanProgressFill = document.getElementById('scanProgressFill');
+    const scanPctLabel = document.getElementById('scanPctLabel');
+    const scanHintText = document.getElementById('scanHintText');
+    const liveCameraBar = document.getElementById('liveCameraBar');
+    const liveTuneBar = document.getElementById('liveTuneBar');
     const dinoBar = document.getElementById('dinoBar');
     const animSelector = document.getElementById('animSelector');
     const btnAutoRotate = document.getElementById('btnAutoRotate');
@@ -1359,10 +1618,7 @@
     const progressBarFill = document.getElementById('progressBarFill');
     const narratorBadge = document.getElementById('narratorBadge');
     const btnToggleBgm = document.getElementById('btnToggleBgm');
-    const bgmIcon = document.getElementById('bgmIcon');
     const bgmText = document.getElementById('bgmText');
-    const arCameraFeed = document.getElementById('arCameraFeed');
-    const liveCameraBar = document.getElementById('liveCameraBar');
     const toastEl = document.getElementById('toast');
 
     let currentDinoIdx = 0;
@@ -1370,6 +1626,7 @@
     let lastModalTrigger = null;
     let activeCameraStream = null;
     let webxrSupportedCache = null;
+    let huaweiDetectedCache = null;
     let qrScriptLoaded = false;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1380,7 +1637,6 @@
     );
 
     if (isConstrainedDevice) {
-      // Lower shadow cost on mid/low-end mobile GPUs (e.g. Mali-G72) to keep preview smooth.
       viewer.setAttribute('shadow-intensity', '0.4');
       viewer.setAttribute('minimum-render-scale', '0.65');
     }
@@ -1390,7 +1646,6 @@
       btnAutoRotate.setAttribute('aria-pressed', 'false');
     }
 
-    // Reusable single audio players prevent mobile memory leaks from repeated clicks.
     const bgmAudio = new Audio('./sounds/bgm.mp3');
     bgmAudio.loop = true;
     bgmAudio.volume = 0.28;
@@ -1410,9 +1665,39 @@
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
     }
 
-    function isHuaweiOrHarmony() {
+    // Detects Huawei / HarmonyOS reliably even when Chrome UA Reduction masks the model string.
+    async function detectHuaweiOrHarmony() {
+      if (huaweiDetectedCache !== null) return huaweiDetectedCache;
       const ua = navigator.userAgent || '';
-      return /huawei|harmonyos|hmscore|emui|\bels-|\bana-|\bnoh-|\blio-|\btas-|\bbrq-/i.test(ua);
+      if (/huawei|harmonyos|hmscore|emui|huaweibrowser|\bels-|\bana-|\bnoh-|\blio-|\btas-|\bbrq-/i.test(ua)) {
+        huaweiDetectedCache = true;
+        return true;
+      }
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        try {
+          const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platform']);
+          if (/huawei|\bels-|\bana-|\bnoh-|\blio-|\btas-|\bbrq-/i.test(hints.model || '')) {
+            huaweiDetectedCache = true;
+            return true;
+          }
+        } catch (_) {
+          // Ignore blocked client-hints APIs.
+        }
+      }
+      try {
+        const c = document.createElement('canvas');
+        const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+        const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+        const renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
+        if (/mali-g76|kirin|huawei/i.test(renderer || '')) {
+          huaweiDetectedCache = true;
+          return true;
+        }
+      } catch (_) {
+        // Ignore probe failure.
+      }
+      huaweiDetectedCache = false;
+      return false;
     }
 
     async function checkWebXRSupport() {
@@ -1434,14 +1719,12 @@
         bgmAudio.pause();
         btnToggleBgm.classList.remove('is-active');
         btnToggleBgm.setAttribute('aria-pressed', 'false');
-        bgmIcon.textContent = '🎵';
         bgmText.textContent = 'Musik';
         showToast('Musik latar dimatikan.');
       } else {
         bgmAudio.play().then(() => {
           btnToggleBgm.classList.add('is-active');
           btnToggleBgm.setAttribute('aria-pressed', 'true');
-          bgmIcon.textContent = '🎶';
           bgmText.textContent = 'Musik ON';
           showToast('Musik latar dimainkan.');
         }).catch(() => {
@@ -1457,7 +1740,7 @@
       sfxPlayer.play().then(() => {
         showToast(`Suara ${dino.name} diputar.`);
       }).catch(() => {
-        showToast(`Gagal memutar suara ${dino.name}. Ketuk sekali lagi atau cek volume.`);
+        showToast(`Gagal memutar suara ${dino.name}. Ketuk ulang atau cek volume.`);
       });
     }
 
@@ -1468,7 +1751,7 @@
       sfxPlayer.play().then(() => {
         showToast(`${dino.narratorName} membacakan fakta ${dino.name}.`);
       }).catch(() => {
-        showToast(`Gagal memutar narasi ${dino.name}. Ketuk sekali lagi atau cek volume.`);
+        showToast(`Gagal memutar narasi ${dino.name}. Ketuk ulang atau cek volume.`);
       });
     }
 
@@ -1479,7 +1762,7 @@
         btn.type = 'button';
         btn.className = `dino-card ${idx === currentDinoIdx ? 'active' : ''}`;
         btn.setAttribute('aria-pressed', idx === currentDinoIdx ? 'true' : 'false');
-        btn.innerHTML = `<span aria-hidden="true">${dino.icon}</span><span>${dino.name}</span>`;
+        btn.textContent = dino.name;
         btn.addEventListener('click', () => selectDino(idx));
         dinoBar.appendChild(btn);
       });
@@ -1505,7 +1788,7 @@
     }
 
     function updateFactsModal(dino) {
-      document.getElementById('factsTitle').textContent = `${dino.name}`;
+      document.getElementById('factsTitle').textContent = dino.name;
       document.getElementById('factsScientific').textContent = dino.scientific;
       document.getElementById('factsDiet').textContent = dino.diet;
       document.getElementById('factsSize').textContent = dino.size;
@@ -1572,7 +1855,7 @@
           opt.textContent = anim;
           animSelector.appendChild(opt);
         });
-        const preferred = anims.find((a) => /idle/i.test(a)) || anims[0];
+        const preferred = anims.find((a) => /idle|berenang/i.test(a)) || anims[0];
         viewer.animationName = preferred;
         animSelector.value = preferred;
         viewer.play();
@@ -1614,15 +1897,291 @@
       viewer.fieldOfView = 'auto';
     });
 
-    // Safe Live Camera AR Fallback (crash-free on HarmonyOS and mid/low-end phones)
-    async function startLiveCameraAR() {
+    // ------------------------------------------------------------------
+    // Sony Xperia-style Pre-Spawn Surface Scan & World-Locked Camera AR
+    // ------------------------------------------------------------------
+    const arState = {
+      phase: 'IDLE', // 'IDLE' | 'SCANNING' | 'LOCKED'
+      rafId: null,
+      hasGyro: false,
+      alpha: 0,
+      beta: 70,
+      gamma: 0,
+      prevAlpha: null,
+      prevBeta: null,
+      anchorAlpha: 0,
+      anchorBeta: 70,
+      smoothX: 0,
+      smoothY: 0,
+      flowX: 0,
+      flowY: 0,
+      userScale: 0.92,
+      scanProgress: 0,
+      scanStartTime: 0,
+      prevFrameLuma: null,
+      lastOrbitSyncTime: 0
+    };
+
+    const flowCanvas = document.createElement('canvas');
+    flowCanvas.width = 64;
+    flowCanvas.height = 48;
+    const flowCtx = flowCanvas.getContext('2d', { willReadFrequently: true });
+
+    function wrapDeg180(deg) {
+      let d = ((deg + 180) % 360 + 360) % 360 - 180;
+      return d;
+    }
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function onDeviceOrientation(e) {
+      if (e.alpha === null || e.beta === null) return;
+      arState.hasGyro = true;
+      arState.alpha = e.alpha;
+      arState.beta = e.beta;
+      arState.gamma = e.gamma || 0;
+    }
+
+    // Extracts downscaled luma frame, texture energy, and coarse optical shift in <1.5ms.
+    function sampleCameraMotion() {
+      const vw = arCameraFeed.videoWidth;
+      const vh = arCameraFeed.videoHeight;
+      if (!vw || !vh || arCameraFeed.readyState < 2) {
+        return { ready: false, textureScore: 0, dx: 0, dy: 0 };
+      }
+      const w = 64;
+      const h = 48;
+      flowCtx.drawImage(arCameraFeed, 0, 0, w, h);
+      const rgba = flowCtx.getImageData(0, 0, w, h).data;
+      const luma = new Uint8Array(w * h);
+      for (let i = 0, j = 0; i < luma.length; i++, j += 4) {
+        luma[i] = (rgba[j] * 77 + rgba[j + 1] * 150 + rgba[j + 2] * 29) >> 8;
+      }
+
+      // Compute center region contrast energy to distinguish real table/floor from dark/covered lens.
+      let edgeSum = 0;
+      for (let y = 10; y < h - 10; y += 2) {
+        for (let x = 12; x < w - 12; x += 2) {
+          const idx = y * w + x;
+          edgeSum += Math.abs(luma[idx] - luma[idx + 1]) + Math.abs(luma[idx] - luma[idx + w]);
+        }
+      }
+      const textureScore = edgeSum / ((w - 24) * (h - 20) * 0.25);
+
+      let bestDx = 0;
+      let bestDy = 0;
+      if (arState.prevFrameLuma) {
+        const prev = arState.prevFrameLuma;
+        let bestSad = Infinity;
+        const maxShift = 4;
+        for (let sy = -maxShift; sy <= maxShift; sy++) {
+          for (let sx = -maxShift; sx <= maxShift; sx++) {
+            let sad = 0;
+            for (let y = 12; y < h - 12; y += 2) {
+              const row = y * w;
+              const prow = (y - sy) * w;
+              for (let x = 16; x < w - 16; x += 2) {
+                sad += Math.abs(luma[row + x] - prev[prow + (x - sx)]);
+              }
+            }
+            if (sad < bestSad) {
+              bestSad = sad;
+              bestDx = sx;
+              bestDy = sy;
+            }
+          }
+        }
+      }
+      arState.prevFrameLuma = luma;
+
+      const stageW = stageMain.clientWidth || 360;
+      const stageH = stageMain.clientHeight || 480;
+      return {
+        ready: true,
+        textureScore,
+        dx: (bestDx / w) * stageW,
+        dy: (bestDy / h) * stageH
+      };
+    }
+
+    function lockARAnchor() {
+      arState.phase = 'LOCKED';
+      arState.anchorAlpha = arState.alpha;
+      arState.anchorBeta = arState.beta;
+      arState.smoothX = 0;
+      arState.smoothY = 0;
+      arState.flowX = 0;
+      arState.flowY = 0;
+      arState.userScale = 0.92;
+
+      // Pause auto-rotate in AR so the dino remains planted facing consistently in the room.
+      viewer.removeAttribute('auto-rotate');
+      btnAutoRotate.setAttribute('aria-pressed', 'false');
+      viewer.cameraOrbit = '0deg 75deg 115%';
+
+      arScanHud.classList.remove('active');
+      arStageWrap.classList.remove('is-hidden-for-scan');
+      arStageWrap.style.transform = `translate3d(0px, 0px, 0) scale(${arState.userScale})`;
+      arFloorEllipse.classList.add('active');
+      liveCameraBar.classList.add('active');
+      liveTuneBar.classList.add('active');
+      showToast(`Posisi ${DINOSAURS[currentDinoIdx].name} terkunci di area ini.`);
+    }
+
+    function beginScanningPhase() {
+      arState.phase = 'SCANNING';
+      arState.scanProgress = 0;
+      arState.scanStartTime = performance.now();
+      arState.prevAlpha = null;
+      arState.prevBeta = null;
+      arState.prevFrameLuma = null;
+      arState.smoothX = 0;
+      arState.smoothY = 0;
+
+      scanProgressFill.style.width = '0%';
+      scanPctLabel.textContent = '0%';
+      scanHintText.textContent = 'Arahkan kamera ke meja atau lantai, lalu gerakkan HP perlahan ke kiri dan kanan hingga area terkunci.';
+
+      arStageWrap.classList.add('is-hidden-for-scan');
+      arFloorEllipse.classList.remove('active');
+      liveCameraBar.classList.remove('active');
+      liveTuneBar.classList.remove('active');
+      stageUtils.hidden = true;
+      arCtaWrap.hidden = true;
+      arScanHud.classList.add('active');
+
+      if (!arState.rafId) {
+        arState.rafId = requestAnimationFrame(arTrackingLoop);
+      }
+    }
+
+    function arTrackingLoop(now) {
+      if (arState.phase === 'IDLE') {
+        arState.rafId = null;
+        return;
+      }
+
+      const motion = sampleCameraMotion();
+
+      if (arState.phase === 'SCANNING') {
+        let angularDelta = 0;
+        if (arState.hasGyro) {
+          if (arState.prevAlpha !== null) {
+            angularDelta = Math.abs(wrapDeg180(arState.alpha - arState.prevAlpha)) + Math.abs(arState.beta - arState.prevBeta);
+          }
+          arState.prevAlpha = arState.alpha;
+          arState.prevBeta = arState.beta;
+        }
+
+        const visualShift = Math.hypot(motion.dx, motion.dy);
+        const hasSurfaceTexture = motion.ready && motion.textureScore > 2.5;
+        const elapsedSec = (now - arState.scanStartTime) / 1000;
+
+        if (hasSurfaceTexture) {
+          const motionGain = clamp(angularDelta * 1.4 + visualShift * 0.45, 0.25, 3.8);
+          arState.scanProgress = clamp(arState.scanProgress + motionGain, 0, 100);
+        } else if (elapsedSec > 1.2) {
+          scanHintText.textContent = 'Pastikan ruangan cukup terang dan arahkan kamera ke permukaan meja atau lantai.';
+        }
+
+        const pct = Math.round(arState.scanProgress);
+        scanProgressFill.style.width = `${pct}%`;
+        scanPctLabel.textContent = `${pct}%`;
+
+        if (pct >= 100) {
+          lockARAnchor();
+        }
+      } else if (arState.phase === 'LOCKED') {
+        const stageW = stageMain.clientWidth || 360;
+        const stageH = stageMain.clientHeight || 480;
+        const focalPx = stageW / (2 * Math.tan((30 * Math.PI) / 180));
+
+        let targetX = 0;
+        let targetY = 0;
+        let visible = true;
+
+        if (arState.hasGyro) {
+          const dYaw = wrapDeg180(arState.alpha - arState.anchorAlpha);
+          const dPitch = clamp(arState.beta - arState.anchorBeta, -55, 55);
+
+          if (Math.abs(dYaw) > 72) {
+            visible = false;
+          }
+
+          const gyroX = Math.tan((clamp(dYaw, -65, 65) * Math.PI) / 180) * focalPx;
+          const gyroY = Math.tan((clamp(dPitch, -50, 50) * Math.PI) / 180) * focalPx * 0.85;
+
+          // Use damped optical flow for small lateral shifts without drifting long-term gyro anchor.
+          arState.flowX = clamp(arState.flowX * 0.92 + motion.dx * 0.45, -60, 60);
+          arState.flowY = clamp(arState.flowY * 0.92 + motion.dy * 0.45, -45, 45);
+
+          targetX = clamp(gyroX + arState.flowX, -stageW * 0.9, stageW * 0.9);
+          targetY = clamp(gyroY + arState.flowY, -stageH * 0.75, stageH * 0.75);
+
+          // Sync 3D model perspective gently at ~15Hz so WebGL doesn't churn orbit attributes every frame.
+          if (now - arState.lastOrbitSyncTime > 65) {
+            arState.lastOrbitSyncTime = now;
+            const orbitTheta = (-dYaw * 0.65).toFixed(1);
+            const orbitPhi = clamp(75 - dPitch * 0.55, 25, 110).toFixed(1);
+            viewer.cameraOrbit = `${orbitTheta}deg ${orbitPhi}deg 115%`;
+          }
+        } else {
+          // Devices without gyroscope rely directly on real-time optical flow lock.
+          arState.flowX = clamp(arState.flowX + motion.dx, -stageW * 0.75, stageW * 0.75);
+          arState.flowY = clamp(arState.flowY + motion.dy, -stageH * 0.65, stageH * 0.65);
+          targetX = arState.flowX;
+          targetY = arState.flowY;
+        }
+
+        arState.smoothX += (targetX - arState.smoothX) * 0.28;
+        arState.smoothY += (targetY - arState.smoothY) * 0.28;
+
+        arStageWrap.style.opacity = visible ? '1' : '0';
+        arStageWrap.style.transform = `translate3d(${arState.smoothX.toFixed(1)}px, ${arState.smoothY.toFixed(1)}px, 0) scale(${arState.userScale.toFixed(3)})`;
+      }
+
+      arState.rafId = requestAnimationFrame(arTrackingLoop);
+    }
+
+    async function requestOrientationPermissionIfNeeded() {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          await DeviceOrientationEvent.requestPermission();
+        } catch (_) {
+          // Fallback optical flow remains active if motion permission is declined.
+        }
+      }
+      window.addEventListener('deviceorientation', onDeviceOrientation, true);
+    }
+
+    async function openCameraStreamWithFallback() {
+      const attempts = [
+        { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+        { video: { facingMode: 'environment' }, audio: false },
+        { video: true, audio: false }
+      ];
+      let lastErr = null;
+      for (const constraints of attempts) {
+        try {
+          return await navigator.mediaDevices.getUserMedia(constraints);
+        } catch (err) {
+          lastErr = err;
+          if (err && err.name === 'NotAllowedError') throw err;
+        }
+      }
+      throw lastErr || new Error('Camera unavailable');
+    }
+
+    async function startScanLockCameraAR() {
       stopLiveCameraAR(false);
       closeModal('scanBaseModal');
       closeModal('arErrorModal');
 
       if (!window.isSecureContext) {
         document.getElementById('arErrorDetail').textContent =
-          'Browser memblokir akses kamera di alamat HTTP non-localhost. Buka halaman melalui HTTPS (misalnya GitHub Pages) agar kamera dapat digunakan.';
+          'Browser memblokir kamera di alamat HTTP non-localhost. Gunakan tautan HTTPS (GitHub Pages) agar kamera dapat menyala.';
         openModal('arErrorModal', document.getElementById('btnLaunchAR'));
         return;
       }
@@ -1634,71 +2193,64 @@
         return;
       }
 
+      await requestOrientationPermissionIfNeeded();
+
       try {
-        // Cap stream at 720p to prevent GPU/thermal overload on mid-low end Androids.
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-          },
-          audio: false
-        });
+        const stream = await openCameraStreamWithFallback();
         activeCameraStream = stream;
+        arCameraFeed.playsInline = true;
+        arCameraFeed.muted = true;
         arCameraFeed.srcObject = stream;
         arCameraFeed.classList.add('active');
         document.body.classList.add('camera-ar-active');
-        liveCameraBar.classList.add('active');
         await arCameraFeed.play().catch(() => {});
-        showToast('Kamera Live AR aktif.');
+        beginScanningPhase();
       } catch (err) {
+        window.removeEventListener('deviceorientation', onDeviceOrientation, true);
         const msg = err && err.name === 'NotAllowedError'
-          ? 'Izin kamera belum diberikan. Izinkan akses kamera di pengaturan browser lalu coba lagi.'
-          : 'Kamera belakang tidak dapat diakses saat ini. Tutup aplikasi kamera lain lalu coba lagi.';
+          ? 'Izin kamera ditolak. Izinkan akses kamera di pengaturan situs browser lalu coba lagi.'
+          : 'Kamera belakang gagal dibuka. Pastikan tidak ada aplikasi lain yang memakai kamera, lalu coba ulang.';
         document.getElementById('arErrorDetail').textContent = msg;
         openModal('arErrorModal', document.getElementById('btnLaunchAR'));
       }
     }
 
     function stopLiveCameraAR(announce = true) {
+      arState.phase = 'IDLE';
+      if (arState.rafId) {
+        cancelAnimationFrame(arState.rafId);
+        arState.rafId = null;
+      }
+      window.removeEventListener('deviceorientation', onDeviceOrientation, true);
+
       if (activeCameraStream) {
         activeCameraStream.getTracks().forEach((track) => track.stop());
         activeCameraStream = null;
       }
+
       arCameraFeed.srcObject = null;
       arCameraFeed.classList.remove('active');
       document.body.classList.remove('camera-ar-active');
+      arScanHud.classList.remove('active');
       liveCameraBar.classList.remove('active');
-      if (announce) showToast('Keluar dari Kamera Live AR.');
-    }
+      liveTuneBar.classList.remove('active');
+      arFloorEllipse.classList.remove('active');
+      arStageWrap.classList.remove('is-hidden-for-scan');
+      arStageWrap.style.opacity = '1';
+      arStageWrap.style.transform = 'none';
+      stageUtils.hidden = false;
+      arCtaWrap.hidden = false;
 
-    async function launchNativeAROrFallback() {
-      stopLiveCameraAR(false);
-      const isHuawei = isHuaweiOrHarmony();
-      const hasWebXR = await checkWebXRSupport();
-
-      // HarmonyOS/Huawei devices lack native ARCore framework hooks and crash on Scene Viewer intents.
-      if (isHuawei) {
-        await startLiveCameraAR();
-        return;
+      if (!prefersReducedMotion) {
+        viewer.setAttribute('auto-rotate', '');
+        btnAutoRotate.setAttribute('aria-pressed', 'true');
       }
+      viewer.cameraOrbit = '0deg 75deg 105%';
 
-      if (hasWebXR && viewer.canActivateAR) {
-        try {
-          await viewer.activateAR();
-          return;
-        } catch (_) {
-          await startLiveCameraAR();
-          return;
-        }
-      }
-
-      // On non-HTTPS local LAN or non-WebXR phones, default directly to safe Live Camera AR.
-      await startLiveCameraAR();
+      if (announce) showToast('Keluar dari mode Kamera AR.');
     }
 
     function launchSceneViewerExplicit() {
-      // Pause background rendering and audio before spawning external Scene Viewer to avoid M31 OOM.
       viewer.removeAttribute('auto-rotate');
       btnAutoRotate.setAttribute('aria-pressed', 'false');
       viewer.pause();
@@ -1712,30 +2264,36 @@
       window.location.href = intentUrl;
     }
 
-    document.getElementById('btnLaunchAR').addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      launchNativeAROrFallback();
-    });
-
-    viewer.addEventListener('ar-status', (event) => {
-      if (event.detail.status === 'failed') {
-        showToast('ARCore tidak tersedia, beralih ke Kamera Live AR...');
-        startLiveCameraAR();
-      } else if (event.detail.status === 'object-placed') {
-        showToast(`${DINOSAURS[currentDinoIdx].name} berhasil ditempatkan.`);
-      }
-    });
-
+    document.getElementById('btnLaunchAR').addEventListener('click', startScanLockCameraAR);
+    document.getElementById('btnStartLiveCamera').addEventListener('click', startScanLockCameraAR);
+    document.getElementById('btnRetryLiveAR').addEventListener('click', startScanLockCameraAR);
+    document.getElementById('btnCancelScan').addEventListener('click', () => stopLiveCameraAR(false));
     document.getElementById('btnExitLiveAR').addEventListener('click', () => stopLiveCameraAR(true));
-    document.getElementById('btnStartLiveCamera').addEventListener('click', startLiveCameraAR);
-    document.getElementById('btnRetryLiveAR').addEventListener('click', startLiveCameraAR);
+    document.getElementById('btnRescanAnchor').addEventListener('click', beginScanningPhase);
+    document.getElementById('btnLockAnchorNow').addEventListener('click', lockARAnchor);
+
+    document.getElementById('btnArScaleDown').addEventListener('click', () => {
+      arState.userScale = clamp(arState.userScale - 0.14, 0.45, 1.8);
+    });
+    document.getElementById('btnArScaleUp').addEventListener('click', () => {
+      arState.userScale = clamp(arState.userScale + 0.14, 0.45, 1.8);
+    });
+    document.getElementById('btnArCenter').addEventListener('click', () => {
+      arState.anchorAlpha = arState.alpha;
+      arState.anchorBeta = arState.beta;
+      arState.flowX = 0;
+      arState.flowY = 0;
+      arState.smoothX = 0;
+      arState.smoothY = 0;
+      showToast('Posisi dino dipusatkan ke arah kamera saat ini.');
+    });
 
     document.getElementById('btnStartWebXR').addEventListener('click', async () => {
       closeModal('scanBaseModal');
-      if (isHuaweiOrHarmony()) {
-        showToast('Perangkat Huawei/HarmonyOS disarankan memakai Kamera Live AR.');
-        await startLiveCameraAR();
+      const isHuawei = await detectHuaweiOrHarmony();
+      if (isHuawei) {
+        showToast('Perangkat Huawei/HarmonyOS dialihkan ke Kamera AR Pindai & Kunci.');
+        await startScanLockCameraAR();
         return;
       }
       const hasWebXR = await checkWebXRSupport();
@@ -1744,13 +2302,20 @@
           await viewer.activateAR();
           return;
         } catch (_) {
-          // Fall through to explicit Scene Viewer if user requested ARCore floor mode.
+          // Fall back safely on runtime WebXR rejection.
         }
       }
       if (/android/i.test(navigator.userAgent)) {
         launchSceneViewerExplicit();
       } else {
-        await startLiveCameraAR();
+        await startScanLockCameraAR();
+      }
+    });
+
+    viewer.addEventListener('ar-status', (event) => {
+      if (event.detail.status === 'failed') {
+        showToast('ARCore tidak tersedia, beralih ke Kamera AR Pindai & Kunci...');
+        startScanLockCameraAR();
       }
     });
 
@@ -1758,14 +2323,14 @@
       const dino = DINOSAURS[currentDinoIdx];
       document.getElementById('scanModalDinoName').textContent = dino.name;
       const statusText = document.getElementById('arDeviceStatusText');
-      if (isHuaweiOrHarmony()) {
-        statusText.textContent = 'Terdeteksi perangkat Huawei / HarmonyOS. Mode Kamera Live AR direkomendasikan agar bebas force close.';
+      if (await detectHuaweiOrHarmony()) {
+        statusText.textContent = 'Terdeteksi perangkat Huawei / HarmonyOS. Gunakan Kamera AR (Pindai & Kunci) agar berjalan stabil.';
       } else if (await checkWebXRSupport()) {
-        statusText.textContent = 'WebXR ARCore didukung melalui HTTPS. Anda bisa memakai ARCore Lantai atau Kamera Live AR.';
+        statusText.textContent = 'WebXR ARCore didukung melalui HTTPS. Kedua mode AR tersedia.';
       } else if (!window.isSecureContext) {
-        statusText.textContent = 'Tautan memakai HTTP non-localhost. Akses kamera browser dan WebXR memerlukan tautan HTTPS (GitHub Pages).';
+        statusText.textContent = 'Tautan memakai HTTP non-localhost. Akses kamera browser memerlukan tautan HTTPS.';
       } else {
-        statusText.textContent = 'Perangkat siap memakai Mode Kamera Live AR secara langsung.';
+        statusText.textContent = 'Kamera AR (Pindai & Kunci) siap dipakai di perangkat ini.';
       }
       openModal('scanBaseModal', trigger);
     }
@@ -1800,7 +2365,7 @@
         yayyAudio.currentTime = 0;
         yayyAudio.play().catch(() => {});
         buttons[chosenIdx].classList.add('correct');
-        feedback.style.color = 'var(--ar-green)';
+        feedback.style.color = 'var(--ar-cta)';
         feedback.textContent = 'Benar! Menampilkan dinosaurusnya...';
         setTimeout(() => {
           const targetIdx = DINOSAURS.findIndex((d) => d.id === q.dinoId);
@@ -1814,7 +2379,6 @@
       }
     }
 
-    // Lazy-load QR generator only when the user opens the QR modal.
     function ensureQRCodeScript() {
       if (qrScriptLoaded || window.QRCode) return Promise.resolve();
       return new Promise((resolve, reject) => {
@@ -1851,7 +2415,6 @@
       }
     }
 
-    // Modal accessibility (focus + Escape + backdrop click)
     function openModal(id, triggerEl = null) {
       lastModalTrigger = triggerEl || document.activeElement;
       const modal = document.getElementById(id);
@@ -1886,7 +2449,6 @@
       }
     });
 
-    // Event bindings
     btnToggleBgm.addEventListener('click', toggleBgm);
     document.getElementById('btnRoar').addEventListener('click', playCurrentRoar);
     document.getElementById('btnSpeech').addEventListener('click', speakCurrentDino);
@@ -1920,6 +2482,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       renderSelector();
+      detectHuaweiOrHarmony();
       const params = new URLSearchParams(window.location.search);
       const dinoParam = params.get('dino');
       let startIdx = 0;
